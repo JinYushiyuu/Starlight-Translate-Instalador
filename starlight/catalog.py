@@ -93,6 +93,10 @@ class Game:
     options: list[Option] = field(default_factory=list)
     website_slug: str = ""
     gallery_images: list[str] = field(default_factory=list)  # URLs diretas (ex.: site parceiro)
+    phantasie_slug: str = ""
+    download_blocked: bool = False
+    credits_tools_label: str = ""
+    header_logos: list[str] = field(default_factory=list)
 
     @property
     def has_credits(self) -> bool:
@@ -100,7 +104,7 @@ class Game:
 
     @property
     def available(self) -> bool:
-        return any(v.available for v in self.versions)
+        return not self.download_blocked and any(v.available for v in self.versions)
 
     def options_for(self, v: Optional[Version]) -> list[Option]:
         return v.options if (v is not None and v.options is not None) else self.options
@@ -230,6 +234,7 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 icon=str(g.get("icon") or ""),
                 banner=str(g.get("banner") or ""),
                 logo=str(g.get("logo") or ""),
+                header_logos=list(g.get("header_logos") or []),
                 manifest_url=str(g.get("manifest_url") or "").strip(),
                 banner_offset=(int(off[0]), int(off[1])) if len(off) == 2 else (0, 0),
                 status_label=str(st.get("label") or "Em andamento"),
@@ -239,6 +244,7 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 credits_translation=list(cr.get("translation") or []),
                 credits_design=list(cr.get("design") or []),
                 credits_tools=list(cr.get("tools") or []),
+                credits_tools_label=str(cr.get("tools_label") or "").strip(),
                 credits_thanks=list(cr.get("thanks") or []),
                 required_files=list(g.get("required_files") or []),
                 steam_folders=[str(x) for x in (g.get("steam_folders") or []) if str(x).strip()],
@@ -247,6 +253,8 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 options=_parse_options(g.get("options")),
                 website_slug=str(g.get("website_slug") or "").strip(),
                 gallery_images=[str(x).strip() for x in (g.get("gallery_images") or []) if str(x).strip()],
+                phantasie_slug=str(g.get("phantasie_slug") or "").strip(),
+                download_blocked=bool(g.get("download_blocked", False)),
             )
         )
     return Catalog(games=games, updated=str(data.get("updated") or ""), min_installer=str(data.get("min_installer") or ""), source=source)

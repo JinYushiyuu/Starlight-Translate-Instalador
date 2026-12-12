@@ -69,18 +69,23 @@
       "description": "Esta história decorre três anos antes dos eventos do jogo anterior \"Atelier Ryza: Ever Darkness & the Secret Hideout\", e retrata a reunião de Ryza com os seus amigos, numa aventura entre despedidas e novas amizades em busca de um tesouro de valor incalculável.",
       "icon": "img/icons/Ryza2.jpg",
       "banner": "img/banner/Ryza2.jpg",
+      "header_logos": [
+        "img/Phantasie-Translate/logo-horizontal.png"
+      ],
       "banner_offset": [
         0,
         -10
       ],
       "status": {
-        "label": "Em andamento",
-        "color": "#e74c3c"
+        "label": "Em breve",
+        "color": "#3498db"
       },
       "progress": {
         "translated": 0.0,
         "reviewed": 0.0
       },
+      "download_blocked": true,
+      "phantasie_slug": "atelier-ryza-2-lendas-perdidas-a-fada-secreta-dx",
       "required_files": [
         "*.exe"
       ],
@@ -89,6 +94,7 @@
           "id": "v1",
           "label": "V1",
           "version": "1.0",
+          "github": "StarlightTranslate/Atelier-Ryza-2-DX-Download",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -103,18 +109,23 @@
       "description": "Tudo começa quando o arquipélago Kark Isles aparece ao lado da terra natal de Ryza, a protagonista. Com receio que seja uma ameaça ao seu lar, Ryza e amigos investigam as ilhas, deparando-se com ruínas e um portão enorme.",
       "icon": "img/icons/Ryza3.jpg",
       "banner": "img/banner/Ryza3.jpg",
+      "header_logos": [
+        "img/Phantasie-Translate/logo-horizontal.png"
+      ],
       "banner_offset": [
         0,
         -50
       ],
       "status": {
-        "label": "Em andamento",
-        "color": "#e74c3c"
+        "label": "Em breve",
+        "color": "#3498db"
       },
       "progress": {
         "translated": 0.0,
         "reviewed": 0.0
       },
+      "download_blocked": true,
+      "phantasie_slug": "atelier-ryza-3-alchemist-of-the-end-the-secret-key-dx",
       "required_files": [
         "*.exe"
       ],
@@ -123,6 +134,7 @@
           "id": "v1",
           "label": "V1",
           "version": "1.0",
+          "github": "StarlightTranslate/Atelier-Ryza-3-DX-Download",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -308,6 +320,10 @@
       "description": "Trails in the Sky 1º Capítulo reimagina o primeiro capítulo de uma série amada, adicionando visuais aprimorados e jogabilidade refinada.",
       "icon": "img/icons/Estelle.jpg",
       "banner": "img/banner/sky1st.jpg",
+      "phantasie_slug": "trails-in-the-sky-1st-chapter",
+      "header_logos": [
+        "img/Phantasie-Translate/logo-horizontal.png"
+      ],
       "banner_offset": [
         0,
         0
@@ -334,6 +350,94 @@
           "notes": ""
         }
       ],
+      "default_version": "v1"
+    },
+    {
+      "id": "trails-in-the-sky-2nd-chapter",
+      "name": "Trails in the Sky 2nd Chapter",
+      "description": "",
+      "icon": "",
+      "banner": "img/banner/sky2nd.jpg",
+      "header_logos": [
+        "img/Phantasie-Translate/logo-horizontal.png"
+      ],
+      "banner_offset": [
+        0,
+        0
+      ],
+      "status": {
+        "label": "Em breve",
+        "color": "#3498db"
+      },
+      "progress": {
+        "translated": 0.0,
+        "reviewed": 0.0
+      },
+      "download_blocked": true,
+      "required_files": [
+        "*.exe"
+      ],
+      "versions": [
+        {
+          "id": "v1",
+          "label": "V1",
+          "version": "1.0",
+          "url": "",
+          "sha256": "",
+          "size": 0,
+          "notes": ""
+        }
+      ],
+      "default_version": "v1"
+    },
+    {
+      "id": "crymelight",
+      "name": "Crymelight",
+      "description": "Alice desperta sem memórias em um País das Maravilhas sombrio e precisa derrotar a Rainha de Copas para conquistar sua liberdade.",
+      "icon": "img/icons/Crymelight.png",
+      "banner": "https://media.phantasietranslate.com.br/site/8f978495-b8ed-45a1-9d58-70442c16b417.webp",
+      "header_logos": [
+        "img/Phantasie-Translate/logo-horizontal.png",
+        "img/Phantasie-Translate/Mil-logo.png"
+      ],
+      "banner_offset": [
+        0,
+        0
+      ],
+      "status": {
+        "label": "Completa",
+        "color": "#2ecc71"
+      },
+      "progress": {
+        "translated": 0.0,
+        "reviewed": 0.0
+      },
+      "required_files": [
+        "CRYMELIGHT.exe"
+      ],
+      "credits": {
+        "translation": [
+          "_Kiri_"
+        ],
+        "tools": [
+          "Jin Yushiyuu"
+        ],
+        "tools_label": "Texturas e Rom Hacking"
+      },
+      "versions": [
+        {
+          "id": "v1",
+          "label": "V1",
+          "version": "1.0",
+          "github": "StarlightTranslate/CRYMELIGHT-PTBR-Download",
+          "github_asset": "CRYMELIGHT.PTBR.zip",
+          "url": "",
+          "sha256": "",
+          "size": 0,
+          "notes": ""
+        }
+      ],
+      "phantasie_slug": "crymelight",
       "default_version": "v1"
     },
     {
@@ -443,6 +547,7 @@
       "description": "Uma história de amadurecimento que coloca o protagonista e seus amigos em uma jornada iniciada por uma série de assassinatos em série.",
       "icon": "img/icons/P4G.jpg",
       "banner": "img/banner/P4G.jpeg",
+      "phantasie_slug": "persona4-golden",
       "banner_offset": [
         0,
         0

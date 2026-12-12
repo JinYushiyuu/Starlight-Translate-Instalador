@@ -3,13 +3,14 @@
 import ast
 import json
 import re
-from urllib.parse import quote, urljoin
+from urllib.parse import quote, urljoin, urlsplit
 
 import requests
 
 
 SITE_BASE = "https://starlight-translate.com.br/"
 DATA_JS_URL = urljoin(SITE_BASE, "js/dados.js")
+PHANTASIE_CONFIG_URL = "https://media.phantasietranslate.com.br/snapshots/site-config-public.json"
 TIMEOUT = 10
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) Starlight-Translate-Instalador/2.0"
@@ -195,6 +196,31 @@ def _extract_images(source: str) -> list[str]:
                 i += 1
         i += 1
     return images
+
+
+def get_phantasie_images(slug: str) -> list[str]:
+    response = requests.get(PHANTASIE_CONFIG_URL, timeout=TIMEOUT)
+    response.raise_for_status()
+    config = response.json()["config"]
+    manifest = json.loads(config["pt_catalog_overrides_manifest"])
+    prefix = f'pt_catalog_generation_{manifest["generation"]}_'
+    for index in range(1, manifest["shardCount"] + 1):
+        shard = json.loads(config[f"{prefix}{index:03d}"])
+        item = shard.get("edited", {}).get(slug)
+        if item is None:
+            item = next((entry for entry in shard.get("added", []) if entry.get("id") == slug), None)
+        if item is None:
+            continue
+        edition = next((entry for entry in item.get("collection", []) if entry.get("media")), item)
+        return [
+            safe_url(url)
+            for url in edition.get("media", [])
+            if isinstance(url, str)
+            and urlsplit(url).scheme == "https"
+            and urlsplit(url).hostname in ("media.phantasietranslate.com.br", "starlight-translate.com.br")
+            and urlsplit(url).path.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif"))
+        ]
+    return []
 
 
 def get_project(slug: str) -> dict | None:

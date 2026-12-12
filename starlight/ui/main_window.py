@@ -96,6 +96,8 @@ def addon_zip_name(game: Game, v: Version, o: Option, c) -> str:
 def pending_updates(cat: Catalog) -> list[tuple[Game, Version]]:
     out = []
     for g in cat.games:
+        if g.download_blocked:
+            continue
         rec = state.get_install(g.id)
         if not rec:
             continue
@@ -255,7 +257,7 @@ class VersionDrawer(QFrame):
         self._cards.clear()
         for v in game.versions:
             tag = ""
-            if not v.available:
+            if game.download_blocked or not v.available:
                 tag = "em breve"
             elif rec and rec.get("version_id") == v.id:
                 tag = "✓ instalada" if rec.get("version") == v.version else "⬆ atualização"
@@ -477,6 +479,10 @@ class MainWindow(QWidget):
         il = QVBoxLayout(inner)
         il.setContentsMargins(40, 25, 40, 30)
         il.setSpacing(14)
+        self.header_logos = QHBoxLayout()
+        self.header_logos.setSpacing(18)
+        self.header_logos.setAlignment(Qt.AlignLeft)
+        il.addLayout(self.header_logos)
         self.lbl_title = QLabel()
         self.lbl_title.setWordWrap(True)
         self.lbl_title.setStyleSheet("font-size: 24px; font-weight: 700;")
@@ -757,8 +763,7 @@ class MainWindow(QWidget):
                 "atelier-ryza-1": "atelier-ryza-ever-darkness-the-secret-hideout-dx",
                 "atelier-sophie-dx": "atelier-sophie-the-alchemist-of-the-mysterious-book-dx",
             }.get(game.id, "")
-        # Imagens hospedadas fora do site da Starlight (ex.: Phantasie Translate):
-        # o manifest traz as URLs diretas em "gallery_images".
+        phantasie_slug = game.phantasie_slug
         direct_urls = [
             project_gallery.safe_url(u)
             for u in (getattr(game, "gallery_images", None) or [])
@@ -767,7 +772,7 @@ class MainWindow(QWidget):
         self._gallery_game_id = game.id
         self._clear_gallery()
 
-        if not slug and not direct_urls:
+        if not slug and not direct_urls and not phantasie_slug:
             self.gallery_frame.hide()
             return
 
@@ -777,6 +782,12 @@ class MainWindow(QWidget):
         def work(_emit):
             if direct_urls:
                 urls, reason = direct_urls, ""
+            elif phantasie_slug:
+                try:
+                    urls = project_gallery.get_phantasie_images(phantasie_slug)
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    return game.id, [], "Não foi possível consultar a prévia da Phantasie Translate."
+                reason = "A prévia da Phantasie Translate está sem imagens."
             else:
                 project = get_project(slug)
                 if not project:
@@ -885,6 +896,17 @@ class MainWindow(QWidget):
         self.banner.tag.setStyleSheet(f"background: {g.status_color}; color: white; font-size: 12px; font-weight: 700; border-radius: 12px; padding: 5px 12px;")
         self.banner.set_banner(style.load_pixmap(catalog.local_image(g.banner)), g.banner_offset)
 
+        while self.header_logos.count():
+            label = self.header_logos.takeAt(0).widget()
+            label.hide()
+            label.deleteLater()
+        for ref in g.header_logos:
+            pixmap = style.load_pixmap(catalog.local_image(ref))
+            if pixmap:
+                label = QLabel()
+                label.setPixmap(pixmap.scaled(192, 120, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+                self.header_logos.addWidget(label)
+
         logo = style.load_pixmap(catalog.local_image(g.logo)) if g.has_credits else None
         if logo:
             self.lbl_logo.setPixmap(logo.scaledToHeight(120, Qt.SmoothTransformation))
@@ -893,6 +915,7 @@ class MainWindow(QWidget):
             self.lbl_logo.hide()
 
         self.credits.setVisible(g.has_credits)
+        self._cr_labels["to"][0].setText(f"🛠 {g.credits_tools_label or 'FERRAMENTAS'}")
         for key, items in (("tr", g.credits_translation), ("de", g.credits_design), ("to", g.credits_tools), ("th", g.credits_thanks)):
             t, body = self._cr_labels[key]
             t.setVisible(bool(items))
@@ -944,7 +967,9 @@ class MainWindow(QWidget):
         rec = state.get_install(g.id)
         cached = bool(v and (state.download_dir() / zip_name(g, v)).exists())
         kind, text = compute_action(v, rec, cached, g.options_for(v), self._chosen_for(g, v, rec))
-        if self._outdated_installer and kind not in ("none", "installed"):
+        if g.download_blocked:
+            kind, text = "none", "EM BREVE"
+        elif self._outdated_installer and kind not in ("none", "installed"):
             kind, text = "none", "ATUALIZE O INSTALADOR"
         self.btn_main.setText(text)
         role = {"install": "primary", "installed": "", "update": "orange", "switch": "blue", "options": "blue"}.get(kind, "")
@@ -965,7 +990,7 @@ class MainWindow(QWidget):
     # -- ações ---------------------------------------------------------------- #
     def _on_main_click(self) -> None:
         g, v = self._current_game, self._selected_version()
-        if not g or not v:
+        if not g or not v or g.download_blocked:
             return
         rec = state.get_install(g.id)
         chosen = self._chosen_for(g, v, rec)
@@ -976,7 +1001,7 @@ class MainWindow(QWidget):
 
     def _on_reinstall(self) -> None:
         g, v = self._current_game, self._selected_version()
-        if g and v and QMessageBox.question(self, "Reinstalar", "Remover e instalar novamente esta tradução?") == QMessageBox.Yes:
+        if g and v and not g.download_blocked and QMessageBox.question(self, "Reinstalar", "Remover e instalar novamente esta tradução?") == QMessageBox.Yes:
             self._queue = [(g, v, "reinstall", self._chosen_for(g, v))]
             self._run_next()
 

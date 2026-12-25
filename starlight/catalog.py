@@ -97,6 +97,7 @@ class Game:
     download_blocked: bool = False
     credits_tools_label: str = ""
     header_logos: list[str] = field(default_factory=list)
+    linux_launch: Optional[str] = None  # opções de inicialização da Steam no Linux ("" = não precisa; None = não informado)
 
     @property
     def has_credits(self) -> bool:
@@ -255,6 +256,7 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 gallery_images=[str(x).strip() for x in (g.get("gallery_images") or []) if str(x).strip()],
                 phantasie_slug=str(g.get("phantasie_slug") or "").strip(),
                 download_blocked=bool(g.get("download_blocked", False)),
+                linux_launch=str(g["linux_launch"]).strip() if g.get("linux_launch") is not None else None,
             )
         )
     return Catalog(games=games, updated=str(data.get("updated") or ""), min_installer=str(data.get("min_installer") or ""), source=source)

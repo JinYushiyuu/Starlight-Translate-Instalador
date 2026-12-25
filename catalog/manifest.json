@@ -5,6 +5,7 @@
   "games": [
     {
       "id": "atelier-ryza-1",
+      "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Ryza: Ever Darkness & the Secret Hideout DX",
       "description": "O conceito deste título, o mais recente da série a apresentar um novo mundo \"Atelier\", gira em torno de \"adolescentes que crescem juntos, mesmo que apenas um pouco\".\nÉ a história de uma rapariga e dos seus amigos que estão prestes a entrar na idade adulta e a descobrir o que é mais importante para eles.",
       "icon": "img/icons/Ryza1.jpg",
@@ -68,6 +69,7 @@
     },
     {
       "id": "atelier-ryza-2",
+      "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Ryza 2: Lost Legends & the Secret Fairy DX",
       "description": "Esta história decorre três anos antes dos eventos do jogo anterior \"Atelier Ryza: Ever Darkness & the Secret Hideout\", e retrata a reunião de Ryza com os seus amigos, numa aventura entre despedidas e novas amizades em busca de um tesouro de valor incalculável.",
       "icon": "img/icons/Ryza2.jpg",
@@ -80,17 +82,19 @@
         -10
       ],
       "status": {
-        "label": "Em breve",
-        "color": "#3498db"
+        "label": "Em Revisão",
+        "color": "#a78bfa"
       },
       "progress": {
         "translated": 1.0,
         "reviewed": 0.0
       },
-      "download_blocked": true,
       "phantasie_slug": "atelier-ryza-2-lendas-perdidas-a-fada-secreta-dx",
       "required_files": [
-        "*.exe"
+        "Atelier_Ryza_2_DX.exe",
+        "Data/PACK01.PAK",
+        "Data/PACK02.PAK",
+        "Data/PACK00_04_01.PAK"
       ],
       "versions": [
         {
@@ -98,6 +102,7 @@
           "label": "V1",
           "version": "1.0",
           "github": "StarlightTranslate/Atelier-Ryza-2-DX-Download",
+          "github_asset": "Atelier.Ryza.2.DX.PTBR-PC.zip",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -109,6 +114,7 @@
     },
     {
       "id": "atelier-ryza-3",
+      "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Ryza 3: Alchemist of the End & the Secret Key DX",
       "description": "Tudo começa quando o arquipélago Kark Isles aparece ao lado da terra natal de Ryza, a protagonista. Com receio que seja uma ameaça ao seu lar, Ryza e amigos investigam as ilhas, deparando-se com ruínas e um portão enorme.",
       "icon": "img/icons/Ryza3.jpg",
@@ -121,17 +127,19 @@
         -50
       ],
       "status": {
-        "label": "Em breve",
-        "color": "#3498db"
+        "label": "Em Revisão",
+        "color": "#a78bfa"
       },
       "progress": {
         "translated": 1.0,
         "reviewed": 0.0
       },
-      "download_blocked": true,
       "phantasie_slug": "atelier-ryza-3-alchemist-of-the-end-the-secret-key-dx",
       "required_files": [
-        "*.exe"
+        "Atelier_Ryza_3_DX.exe",
+        "Data/PACK01.PAK",
+        "Data/PACK02.PAK",
+        "Data/PACK00_04_01.PAK"
       ],
       "versions": [
         {
@@ -139,6 +147,7 @@
           "label": "V1",
           "version": "1.0",
           "github": "StarlightTranslate/Atelier-Ryza-3-DX-Download",
+          "github_asset": "Atelier.Ryza.3.DX.PTBR-PC.zip",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -150,6 +159,7 @@
     },
     {
       "id": "atelier-sophie-dx",
+      "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Sophie: The Alchemist of the Mysterious Book DX",
       "description": "\"Atelier Sophie\", o primeiro da série, regressa na versão DX! Sophie, uma jovem alquimista, cruza-se acidentalmente com um livro vivo chamado Plachta.",
       "icon": "img/icons/SophieDX.jpg",
@@ -159,21 +169,26 @@
         80
       ],
       "status": {
-        "label": "Em andamento",
-        "color": "#e74c3c"
+        "label": "Em Revisão",
+        "color": "#a78bfa"
       },
       "progress": {
         "translated": 1.0,
         "reviewed": 0.0
       },
       "required_files": [
-        ""
+        "Atelier_Sophie_DX.exe",
+        "PACK00_02.PAK",
+        "PACK01.PAK",
+        "PACK02_02.PAK"
       ],
       "versions": [
         {
           "id": "v1",
           "label": "V1",
           "version": "1.0",
+          "github": "StarlightTranslate/Atelier-Sophie-1-DX-Download",
+          "github_asset": "Atelier.Sophie.1.DX.PTBR-PC.zip",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -186,6 +201,7 @@
     },
     {
       "id": "atelier-sophie-2",
+      "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Sophie 2: The Alchemist of the Mysterious Dream",
       "description": "Uma história peculiar sobre um sonho misterioso... Esta é a história de uma das aventuras que Sophie, a Alquimista, teve após partir da sua terra natal de Kirchen Bell.",
       "icon": "img/icons/Sophie2.jpg",
@@ -195,21 +211,26 @@
         -50
       ],
       "status": {
-        "label": "Em breve",
-        "color": "#3498db"
+        "label": "Em Revisão",
+        "color": "#a78bfa"
       },
       "progress": {
-        "translated": 0.0,
+        "translated": 1.0,
         "reviewed": 0.0
       },
       "required_files": [
-        "*.exe"
+        "Atelier_Sophie_2.exe",
+        "Data/PACK01.PAK",
+        "Data/PACK02.PAK",
+        "Data/PACK00_04_01.PAK"
       ],
       "versions": [
         {
           "id": "v1",
           "label": "V1",
           "version": "1.0",
+          "github": "StarlightTranslate/Atelier-Sophie-2-Download",
+          "github_asset": "Atelier.Sophie.2.PTBR-PC.zip",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -221,6 +242,7 @@
     },
     {
       "id": "atelier-yumia",
+      "linux_launch": "",
       "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
       "description": "Atelier Yumia é uma história em que Yumia e as suas companhias confrontam memórias e avançam no trilho em que acreditam.",
       "icon": "img/icons/Yumia.jpg",
@@ -230,21 +252,25 @@
         -50
       ],
       "status": {
-        "label": "Em breve",
-        "color": "#3498db"
+        "label": "Em Revisão",
+        "color": "#a78bfa"
       },
       "progress": {
-        "translated": 0.0,
+        "translated": 1.0,
         "reviewed": 0.0
       },
       "required_files": [
-        "*.exe"
+        "Atelier_Yumia.exe",
+        "Data/PACK00.pak",
+        "Motor/root.font.enUS.lang"
       ],
       "versions": [
         {
           "id": "v1",
           "label": "V1",
           "version": "1.0",
+          "github": "StarlightTranslate/Atelier-Yumia-PTBR-Download",
+          "github_asset": "Atelier.Yumia.PTBR.PC.zip",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -297,6 +323,7 @@
     },
     {
       "id": "atelier-marie-remake",
+      "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Marie Remake: The Alchemist of Salburg",
       "description": "Não se trata de salvar o mundo. Marie, uma estudante em dificuldades que quer formar-se em alquimia, embarca em aventuras e missões ao mesmo tempo que tenta graduar-se.",
       "icon": "img/icons/Marie.jpg",
@@ -306,21 +333,26 @@
         -10
       ],
       "status": {
-        "label": "Em breve",
-        "color": "#3498db"
+        "label": "Em Revisão",
+        "color": "#a78bfa"
       },
       "progress": {
-        "translated": 0.0,
+        "translated": 1.0,
         "reviewed": 0.0
       },
       "required_files": [
-        "*.exe"
+        "Atelier_Marie_Remake.exe",
+        "Data/PACK01.PAK",
+        "Data/PACK02.PAK",
+        "Data/PACK00_04_01.PAK"
       ],
       "versions": [
         {
           "id": "v1",
           "label": "V1",
           "version": "1.0",
+          "github": "StarlightTranslate/Atelier-Marie-Remake-Download",
+          "github_asset": "Atelier.Marie.PTBR-PC.zip",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -332,6 +364,7 @@
     },
     {
       "id": "atelier-resleriana",
+      "linux_launch": "",
       "name": "Atelier Resleriana: The Red Alchemist & the White Guardian",
       "description": "A historia de dois protagonistas que reconstroem a sua cidade natal e procuram uma verdade escondida.",
       "icon": "img/icons/Resleriana.jpg",
@@ -341,21 +374,24 @@
         -30
       ],
       "status": {
-        "label": "Em breve",
-        "color": "#3498db"
+        "label": "Em Revisão",
+        "color": "#a78bfa"
       },
       "progress": {
-        "translated": 0.0,
+        "translated": 0.98,
         "reviewed": 0.0
       },
       "required_files": [
-        "*.exe"
+        "AtelierReslerianaRW.exe",
+        "AtelierReslerianaRW_Data/StreamingAssets/aa/catalog.json"
       ],
       "versions": [
         {
           "id": "v1",
           "label": "V1",
           "version": "1.0",
+          "github": "StarlightTranslate/Atelier-Resleriana-Download",
+          "github_asset": "Atelier.Resleriana.PTBR-PC.zip",
           "url": "",
           "sha256": "",
           "size": 0,
@@ -367,6 +403,7 @@
     },
     {
       "id": "trails-in-the-sky-1st-chapter",
+      "linux_launch": "WINEDLLOVERRIDES=\"xinput1_4=n,b\" %command%",
       "name": "Trails in the Sky 1st Chapter",
       "description": "Trails in the Sky 1º Capítulo reimagina o primeiro capítulo de uma série amada, adicionando visuais aprimorados e jogabilidade refinada.",
       "icon": "img/icons/Estelle.jpg",
@@ -445,6 +482,7 @@
     },
     {
       "id": "crymelight",
+      "linux_launch": "",
       "name": "Crymelight",
       "description": "Alice desperta sem memórias em um País das Maravilhas sombrio e precisa derrotar a Rainha de Copas para conquistar sua liberdade.",
       "icon": "img/icons/Crymelight.png",
@@ -599,6 +637,7 @@
     },
     {
       "id": "persona-4-golden",
+      "linux_launch": "WINEDLLOVERRIDES=\"dinput8=n,b\" %command%",
       "name": "Persona 4 Golden",
       "description": "Uma história de amadurecimento que coloca o protagonista e seus amigos em uma jornada iniciada por uma série de assassinatos em série.",
       "icon": "img/icons/P4G.jpg",
@@ -660,6 +699,7 @@
     },
     {
       "id": "kingdom-hearts-3",
+      "linux_launch": "",
       "name": "KINGDOM HEARTS III",
       "description": "KINGDOM HEARTS III + Re Mind (DLC) encerra um capítulo da série. Viaje para novos e empolgantes mundos da Disney e Pixar e se prepare para o confronto final.",
       "icon": "img/icons/Sora.jpg",
@@ -695,6 +735,7 @@
     },
     {
       "id": "kingdom-hearts-0-2",
+      "linux_launch": "",
       "name": "Kingdom Hearts 0.2: Birth by Sleep – A Fragmentary Passage",
       "description": "Após os acontecimentos de Kingdom Hearts Birth by Sleep, Aqua permanece presa no Reino das Trevas, onde vagou por incontáveis anos em busca de uma saída. Enquanto atravessa os fragmentos distorcidos de mundos consumidos pela escuridão, ela enfrenta criaturas cada vez mais perigosas e memórias de Terra e Ventus, seus amigos que não conseguiu salvar.",
       "icon": "img/icons/Aqua.jpg",
@@ -730,6 +771,7 @@
     },
     {
       "id": "kingdom-hearts-melody-of-memory",
+      "linux_launch": "",
       "name": "Kingdom Hearts Melody of Memory", 
       "description": "KINGDOM HEARTS Melody of Memory é um jogo de ação rítmica que recapitula toda a saga da franquia por meio de suas músicas, além de trazer um capítulo inédito focado na Kairi após os eventos de Kingdom Hearts III.",
       "icon": "img/icons/kh-melody.jpg",

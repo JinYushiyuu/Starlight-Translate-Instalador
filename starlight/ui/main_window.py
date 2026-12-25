@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import sys
 
 import threading
 from pathlib import Path
@@ -10,6 +11,7 @@ from typing import Optional
 from PySide6.QtCore import QRect, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
+    QApplication,
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget,
     QListWidgetItem, QMessageBox, QProgressBar, QProgressDialog, QPushButton,
     QScrollArea, QSizePolicy, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
@@ -23,6 +25,8 @@ from ..project_gallery import get_project
 from . import style
 from .dialogs import FindGameDialog, SettingsDialog
 from .tasks import run_task
+
+IS_LINUX = sys.platform.startswith("linux")
 
 ROLE_GAME = Qt.UserRole + 1
 ROLE_BADGE = Qt.UserRole + 2
@@ -384,6 +388,55 @@ class OptionsPanel(QFrame):
         self.changed.emit(self.chosen())
 
 
+class LinuxBox(QFrame):
+    """Comando que o usuário de Linux/Steam Deck precisa colar na Steam para este jogo."""
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("linuxbox")
+        self.setStyleSheet(
+            f"QFrame#linuxbox {{ background: {style.PANEL}; border: 1px solid #252a34; border-radius: 6px; }}"
+        )
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(16, 12, 16, 14)
+        lay.setSpacing(8)
+        head = QLabel("🐧 USUÁRIO LINUX / STEAM DECK")
+        head.setStyleSheet("color: #8c95a5; font-size: 12px; font-weight: 700;")
+        lay.addWidget(head)
+        self.info = QLabel()
+        self.info.setWordWrap(True)
+        self.info.setStyleSheet(f"color: {style.SOFT}; font-size: 12px;")
+        lay.addWidget(self.info)
+        self.cmd_row = QWidget()
+        row = QHBoxLayout(self.cmd_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.command = QLabel()
+        self.command.setTextFormat(Qt.PlainText)
+        self.command.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.command.setStyleSheet(
+            f"background: {style.SIDEBAR}; color: {style.CYAN}; font-family: monospace; padding: 8px; border-radius: 4px;"
+        )
+        self.btn_copy = QPushButton("COPIAR")
+        self.btn_copy.setCursor(Qt.PointingHandCursor)
+        self.btn_copy.clicked.connect(self._copy)
+        row.addWidget(self.command, 1)
+        row.addWidget(self.btn_copy)
+        lay.addWidget(self.cmd_row)
+
+    def set_command(self, command: str) -> None:
+        self.command.setText(command)
+        self.cmd_row.setVisible(bool(command))
+        self.btn_copy.setText("COPIAR")
+        self.info.setText(
+            "Na Steam, clique com o botão direito no jogo > Propriedades > Geral > Opções de inicialização e cole:"
+            if command else "Este jogo não precisa de nenhum comando na Steam. É só instalar e jogar."
+        )
+
+    def _copy(self) -> None:
+        QApplication.clipboard().setText(self.command.text())
+        self.btn_copy.setText("COPIADO ✓")
+
+
 # --------------------------------------------------------------------------- #
 # Janela principal
 # --------------------------------------------------------------------------- #
@@ -493,6 +546,9 @@ class MainWindow(QWidget):
         self.opts_panel = OptionsPanel()
         self.opts_panel.changed.connect(self._on_options_changed)
         il.addWidget(self.opts_panel)
+        self.linux_box = LinuxBox()
+        self.linux_box.hide()
+        il.addWidget(self.linux_box)
         self.lbl_desc = QLabel()
         self.lbl_desc.setWordWrap(True)
         self.lbl_desc.setStyleSheet(f"color: {style.SOFT}; font-size: 13px;")
@@ -939,6 +995,9 @@ class MainWindow(QWidget):
             self.opts_panel.set_options(opts, self._chosen_for(g, v, rec))
             self.opts_panel.blockSignals(False)
 
+        self.linux_box.setVisible(IS_LINUX and g.available and g.linux_launch is not None)
+        self.linux_box.set_command(g.linux_launch or "")
+
         self._refresh_buttons()
         self.banner.relayout()
 
@@ -1131,7 +1190,13 @@ class MainWindow(QWidget):
             self._set_busy(False)
             self._after_change()
             if not self._queue:
-                QMessageBox.information(self, "Pronto!", f"{g.name}\nTradução {v.label} (v{v.version}) instalada com sucesso!")
+                msg = f"{g.name}\nTradução {v.label} (v{v.version}) instalada com sucesso!"
+                if IS_LINUX and g.linux_launch:
+                    msg += (
+                        "\n\nLinux / Steam Deck: na Steam, abra Propriedades > Geral > Opções de "
+                        f"inicialização do jogo e coloque:\n\n{g.linux_launch}"
+                    )
+                QMessageBox.information(self, "Pronto!", msg)
             self._run_next()
 
         def fail(e):

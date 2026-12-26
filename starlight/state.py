@@ -39,6 +39,12 @@ DEFAULT_SETTINGS = {
     "saturation": 100,
     "contrast": 100,
     "reduce_motion": False,
+    "theme_volume": 35,
+    "theme_fade_in_seconds": 2,
+    "theme_fade_out_seconds": 2,
+    "theme_duration_seconds": 0,
+    "theme_play_when_unfocused": False,
+    "muted_theme_ids": [],
 }
 
 

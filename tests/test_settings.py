@@ -27,8 +27,10 @@ def test_settings_pages_restore_features_and_default_to_phantasie(tmp_path, monk
     dialog = SettingsDialog()
 
     assert [dialog.sections.item(index).text() for index in range(dialog.sections.count())] == [
-        "Conta", "Geral", "Aparência", "Acessibilidade",
+        "Geral", "Aparência", "Acessibilidade", "Sobre",
     ]
+    assert not hasattr(dialog, "account_page")
+    assert not hasattr(dialog, "_account")
     assert dialog.theme_combo.currentData() == "phantasie"
     assert {
         dialog.theme_combo.itemData(index)
@@ -55,6 +57,11 @@ def test_accessibility_preferences_apply_immediately_and_persist(tmp_path, monke
     dialog.saturation.setValue(140)
     dialog.contrast.setValue(120)
     dialog.reduce_motion.setChecked(True)
+    dialog.theme_volume.setValue(65)
+    dialog.theme_fade_in.setValue(3)
+    dialog.theme_fade_out.setValue(4)
+    dialog.theme_duration.setCurrentIndex(dialog.theme_duration.findData(30))
+    dialog.theme_play_unfocused.setChecked(True)
 
     saved = state.load_settings()
     assert saved["theme"] == "phantasie"
@@ -64,6 +71,11 @@ def test_accessibility_preferences_apply_immediately_and_persist(tmp_path, monke
     assert saved["saturation"] == 140
     assert saved["contrast"] == 120
     assert saved["reduce_motion"] is True
+    assert saved["theme_volume"] == 65
+    assert saved["theme_fade_in_seconds"] == 3
+    assert saved["theme_fade_out_seconds"] == 4
+    assert saved["theme_duration_seconds"] == 30
+    assert saved["theme_play_when_unfocused"] is True
     assert saved["download_dir"] == str(tmp_path / "keep-this")
     assert saved["check_installer_updates"] is False
     assert app.property("reduceMotion") is True
@@ -121,15 +133,25 @@ def test_removed_themes_migrate_to_phantasie(tmp_path, monkeypatch, app, removed
     dialog.close()
 
 
-def test_server_account_role_is_display_only_and_unknown_roles_are_common(tmp_path, monkeypatch, app):
+def test_about_page_keeps_each_team_official_socials_separate(tmp_path, monkeypatch, app):
     monkeypatch.setenv("STARLIGHT_CONFIG_DIR", str(tmp_path))
     dialog = SettingsDialog()
-    dialog._update_account_display({
-        "id": "user-1", "username": "Ana", "email": "ana@example.com", "role": "administrador",
-    })
-    assert dialog.account_role.text() == "Papel informado pelo servidor: Administrador"
-    dialog._update_account_display({
-        "id": "user-2", "username": "Bia", "email": "bia@example.com", "role": "unknown",
-    })
-    assert dialog.account_role.text() == "Papel informado pelo servidor: Usuário Comum"
+    expected = {
+        ("Phantasie Translate", "Discord"): "https://discord.gg/AbMZt5HyFD",
+        ("Phantasie Translate", "X"): "https://twitter.com/PhantasieT",
+        ("Phantasie Translate", "Facebook"): "https://www.facebook.com/phantasietranslate",
+        ("Phantasie Translate", "YouTube"): "https://www.youtube.com/@PhantasieTranslate",
+        ("Starlight Translate", "Discord"): "https://discord.gg/M82DH4sMqS",
+        ("Starlight Translate", "X"): "https://x.com/Starlight_Tradu",
+    }
+    assert set(dialog.social_buttons) == set(expected)
+
+    opened = []
+    monkeypatch.setattr(
+        "starlight.ui.settings_dialog.QDesktopServices.openUrl",
+        lambda url: opened.append(url.toString()),
+    )
+    for key, button in dialog.social_buttons.items():
+        button.click()
+        assert opened[-1] == expected[key]
     dialog.close()

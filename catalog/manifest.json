@@ -5,6 +5,7 @@
   "games": [
     {
       "id": "atelier-ryza-1",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Ryza: Ever Darkness & the Secret Hideout DX",
       "description": "O conceito deste título, o mais recente da série a apresentar um novo mundo \"Atelier\", gira em torno de \"adolescentes que crescem juntos, mesmo que apenas um pouco\".\nÉ a história de uma rapariga e dos seus amigos que estão prestes a entrar na idade adulta e a descobrir o que é mais importante para eles.",
@@ -69,6 +70,7 @@
     },
     {
       "id": "atelier-ryza-2",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Ryza 2: Lost Legends & the Secret Fairy DX",
       "description": "Esta história decorre três anos antes dos eventos do jogo anterior \"Atelier Ryza: Ever Darkness & the Secret Hideout\", e retrata a reunião de Ryza com os seus amigos, numa aventura entre despedidas e novas amizades em busca de um tesouro de valor incalculável.",
@@ -114,6 +116,7 @@
     },
     {
       "id": "atelier-ryza-3",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Ryza 3: Alchemist of the End & the Secret Key DX",
       "description": "Tudo começa quando o arquipélago Kark Isles aparece ao lado da terra natal de Ryza, a protagonista. Com receio que seja uma ameaça ao seu lar, Ryza e amigos investigam as ilhas, deparando-se com ruínas e um portão enorme.",
@@ -159,6 +162,7 @@
     },
     {
       "id": "atelier-sophie-dx",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Sophie: The Alchemist of the Mysterious Book DX",
       "description": "\"Atelier Sophie\", o primeiro da série, regressa na versão DX! Sophie, uma jovem alquimista, cruza-se acidentalmente com um livro vivo chamado Plachta.",
@@ -201,6 +205,7 @@
     },
     {
       "id": "atelier-sophie-2",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Sophie 2: The Alchemist of the Mysterious Dream",
       "description": "Uma história peculiar sobre um sonho misterioso... Esta é a história de uma das aventuras que Sophie, a Alquimista, teve após partir da sua terra natal de Kirchen Bell.",
@@ -242,6 +247,7 @@
     },
     {
       "id": "atelier-yumia",
+      "theme_music": "",
       "linux_launch": "",
       "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
       "description": "Atelier Yumia é uma história em que Yumia e as suas companhias confrontam memórias e avançam no trilho em que acreditam.",
@@ -282,6 +288,7 @@
     },
      {
       "id": "atelier-karia",
+      "theme_music": "",
       "name": "Atelier Karia: The Night Kingdom & the Guide of Memories",
       "description": "Atelier Karia conta a história de uma aventureira sem memória que enfrenta o seu passado. Novas funcionalidades dão profundidade aos combates e à alquimia, os itens sintetizados têm novas funções na exploração e os ingredientes podem ser consumidos para obter efeitos. ",
       "icon": "img/icons/atelier-karia.webp",
@@ -323,6 +330,7 @@
     },
     {
       "id": "atelier-marie-remake",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
       "name": "Atelier Marie Remake: The Alchemist of Salburg",
       "description": "Não se trata de salvar o mundo. Marie, uma estudante em dificuldades que quer formar-se em alquimia, embarca em aventuras e missões ao mesmo tempo que tenta graduar-se.",
@@ -364,6 +372,7 @@
     },
     {
       "id": "atelier-resleriana",
+      "theme_music": "",
       "linux_launch": "",
       "name": "Atelier Resleriana: The Red Alchemist & the White Guardian",
       "description": "A historia de dois protagonistas que reconstroem a sua cidade natal e procuram uma verdade escondida.",
@@ -403,6 +412,7 @@
     },
     {
       "id": "trails-in-the-sky-1st-chapter",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"xinput1_4=n,b\" %command%",
       "name": "Trails in the Sky 1st Chapter",
       "description": "Trails in the Sky 1º Capítulo reimagina o primeiro capítulo de uma série amada, adicionando visuais aprimorados e jogabilidade refinada.",
@@ -443,6 +453,7 @@
     },
     {
       "id": "trails-in-the-sky-2nd-chapter",
+      "theme_music": "",
       "name": "Trails in the Sky 2nd Chapter",
       "description": "",
       "icon": "img/icons/trails2.png",
@@ -482,6 +493,7 @@
     },
     {
       "id": "crymelight",
+      "theme_music": "",
       "linux_launch": "",
       "name": "Crymelight",
       "description": "Alice desperta sem memórias em um País das Maravilhas sombrio e precisa derrotar a Rainha de Copas para conquistar sua liberdade.",
@@ -534,6 +546,7 @@
     },
     {
       "id": "blue-reflection-quartet",
+      "theme_music": "",
       "name": "BLUE REFLECTION Quartet",
       "description": "BLUE REFLECTION Quartet reúne quatro histórias emocionantes numa só coleção.",
       "icon": "img/icons/BRQ.png",
@@ -569,6 +582,7 @@
     },
     {
       "id": "persona-5-royal",
+      "theme_music": "",
       "name": "Persona 5 Royal",
       "description": "Persona 5 Royal é a edição expandida de Persona 5: de dia você leva a vida de um estudante em Tóquio e, à noite, entra no Metaverso como um Ladrão Fantasma.",
       "icon": "img/icons/futaba.jpg",
@@ -637,6 +651,7 @@
     },
     {
       "id": "persona-4-golden",
+      "theme_music": "",
       "linux_launch": "WINEDLLOVERRIDES=\"dinput8=n,b\" %command%",
       "name": "Persona 4 Golden",
       "description": "Uma história de amadurecimento que coloca o protagonista e seus amigos em uma jornada iniciada por uma série de assassinatos em série.",
@@ -699,6 +714,7 @@
     },
     {
       "id": "kingdom-hearts-3",
+      "theme_music": "",
       "linux_launch": "",
       "name": "KINGDOM HEARTS III",
       "description": "KINGDOM HEARTS III + Re Mind (DLC) encerra um capítulo da série. Viaje para novos e empolgantes mundos da Disney e Pixar e se prepare para o confronto final.",
@@ -735,6 +751,7 @@
     },
     {
       "id": "kingdom-hearts-0-2",
+      "theme_music": "",
       "linux_launch": "",
       "name": "Kingdom Hearts 0.2: Birth by Sleep – A Fragmentary Passage",
       "description": "Após os acontecimentos de Kingdom Hearts Birth by Sleep, Aqua permanece presa no Reino das Trevas, onde vagou por incontáveis anos em busca de uma saída. Enquanto atravessa os fragmentos distorcidos de mundos consumidos pela escuridão, ela enfrenta criaturas cada vez mais perigosas e memórias de Terra e Ventus, seus amigos que não conseguiu salvar.",
@@ -771,6 +788,7 @@
     },
     {
       "id": "kingdom-hearts-melody-of-memory",
+      "theme_music": "",
       "linux_launch": "",
       "name": "Kingdom Hearts Melody of Memory", 
       "description": "KINGDOM HEARTS Melody of Memory é um jogo de ação rítmica que recapitula toda a saga da franquia por meio de suas músicas, além de trazer um capítulo inédito focado na Kairi após os eventos de Kingdom Hearts III.",
@@ -829,6 +847,7 @@
     },
     {
       "id": "neptunia-rebirth-2",
+      "theme_music": "",
       "name": "Hyperdimension Neptunia Re;Birth 2: Sisters Generation",
       "description": "Gamindustri foi tomada por uma nova ameaça, e as CPUs desapareceram sem deixar rastros! Agora, cabe às suas irmãs mais novas assumirem o protagonismo e salvarem a situação neste JRPG hilário e altamente personalizável!",
       "icon": "img/icons/nepgear.jpg",
@@ -879,6 +898,7 @@
     },
     {
       "id": "rune-factory-guardians-of-azuma",
+      "theme_music": "",
       "name": "Rune Factory: Guardians of Azuma",
       "description": "Bem-vindo à nação oriental de Azuma! Nesta nova abordagem de Rune Factory, utilize seus poderes como um Dançarino da Terra para restaurar a região, seu povo e até mesmo seus deuses. Ao longo da jornada, enfrente monstros corrompidos, reconstrua fazendas e vilarejos sazonais e crie laços com os habitantes locais, cada um com sua personalidade única.",
       "icon": "img/icons/rfg.jpg",

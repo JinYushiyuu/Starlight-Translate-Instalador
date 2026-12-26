@@ -98,6 +98,7 @@ class Game:
     credits_tools_label: str = ""
     header_logos: list[str] = field(default_factory=list)
     linux_launch: Optional[str] = None  # opções de inicialização da Steam no Linux ("" = não precisa; None = não informado)
+    theme_music: str = ""
 
     @property
     def has_credits(self) -> bool:
@@ -232,6 +233,7 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 id=str(g["id"]),
                 name=str(g["name"]),
                 description=str(g.get("description") or ""),
+                theme_music=str(g.get("theme_music") or "").strip(),
                 icon=str(g.get("icon") or ""),
                 banner=str(g.get("banner") or ""),
                 logo=str(g.get("logo") or ""),

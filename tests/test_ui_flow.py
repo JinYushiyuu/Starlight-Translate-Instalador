@@ -174,6 +174,8 @@ def test_phantasie_visual_system_is_responsive_and_keyboard_accessible(env, app)
     assert w.minimumWidth() == 900
     assert w.findChild(QLabel, "phantasieBrand") is not None
     assert w.findChild(QTabWidget) is None
+    assert not w.btn_theme_sound.isEnabled()
+    assert "não configurado" in w.btn_theme_sound.accessibleName()
     assert w.footer_identity.text() == "Phantasie Translate • v2.4.7"
     assert w.footer_avatar.pixmap() is not None and not w.footer_avatar.pixmap().isNull()
     assert w.btn_cfg.accessibleName() == "Abrir configurações"
@@ -182,6 +184,27 @@ def test_phantasie_visual_system_is_responsive_and_keyboard_accessible(env, app)
     assert w.btn_cfg.focusPolicy() != Qt.NoFocus
     assert w.drawer._cards["v2"].focusPolicy() != Qt.NoFocus
     assert "QPushButton:focus" in style.QSS and "QComboBox:focus" in style.QSS
+
+
+def test_configured_project_theme_autoplays_and_mute_choice_persists(env, monkeypatch):
+    w, cat, _, _, _ = env
+    game = cat.game("p5r")
+    game.theme_music = "gamethemes/p5r.mp3"
+    calls = []
+    monkeypatch.setattr(w.theme_audio, "update_settings", lambda _settings: None)
+    monkeypatch.setattr(w.theme_audio, "select_theme", lambda *args: calls.append(("select", *args)))
+    monkeypatch.setattr(w.theme_audio, "set_muted", lambda muted: calls.append(("muted", muted)))
+
+    w._show_game(game)
+
+    assert calls[-1] == ("select", "p5r", "gamethemes/p5r.mp3", False)
+    assert w.btn_theme_sound.isEnabled() and w.btn_theme_sound.isChecked()
+    w.btn_theme_sound.click()
+    assert calls[-1] == ("muted", True)
+    assert state.load_settings()["muted_theme_ids"] == ["p5r"]
+    w.btn_theme_sound.click()
+    assert calls[-1] == ("select", "p5r", "gamethemes/p5r.mp3")
+    assert state.load_settings()["muted_theme_ids"] == []
 
 
 def _opts_env(env):

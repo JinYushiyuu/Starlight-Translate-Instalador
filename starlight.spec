@@ -9,7 +9,7 @@ NAME = "Starlight-Translate-Instalador-" + ("windows-x64" if IS_WIN else "linux-
 a = Analysis(
     ["main.py"],
     pathex=["."],
-    datas=[("img", "img"), ("catalog", "catalog")],
+    datas=[("img", "img"), ("catalog", "catalog"), ("gamethemes", "gamethemes")],
     excludes=["tkinter", "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtPdf", "PySide6.QtWebEngineCore", "PySide6.QtDesigner"],
 )
 pyz = PYZ(a.pure)

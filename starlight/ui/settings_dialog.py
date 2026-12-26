@@ -1,8 +1,7 @@
-"""Settings pages for Phantasie Translate account and preferences."""
+"""Settings pages for Phantasie Translate preferences and project information."""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap
@@ -12,23 +11,28 @@ from PySide6.QtWidgets import (
     QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, account, app_config, paths, state
+from .. import __version__, app_config, paths, state
 from . import style
-from .tasks import run_task
+
+
 class SettingsDialog(QDialog):
-    SOCIAL_LINKS = (
-        ("Discord", "https://discord.gg/AbMZt5HyFD"),
-        ("X", "https://twitter.com/PhantasieT"),
-        ("Facebook", "https://www.facebook.com/phantasietranslate"),
-        ("YouTube", "https://www.youtube.com/@PhantasieTranslate"),
+    SOCIAL_LINK_GROUPS = (
+        ("Phantasie Translate", (
+            ("Discord", "https://discord.gg/AbMZt5HyFD"),
+            ("X", "https://twitter.com/PhantasieT"),
+            ("Facebook", "https://www.facebook.com/phantasietranslate"),
+            ("YouTube", "https://www.youtube.com/@PhantasieTranslate"),
+        )),
+        ("Starlight Translate", (
+            ("Discord", "https://discord.gg/M82DH4sMqS"),
+            ("X", "https://x.com/Starlight_Tradu"),
+        )),
     )
 
     def __init__(self, parent=None, catalog_info: str = ""):
         super().__init__(parent)
         self.setWindowTitle("Configurações")
         self.setMinimumSize(800, 600)
-        self._account = account.get_client()
-        self._busy = False
         self._catalog_info = catalog_info
 
         root = QVBoxLayout(self)
@@ -40,19 +44,19 @@ class SettingsDialog(QDialog):
         self.sections.setObjectName("settingsSections")
         self.sections.setAccessibleName("Seções de configurações")
         self.sections.setFixedWidth(155)
-        for section in ("Conta", "Geral", "Aparência", "Acessibilidade"):
+        for section in ("Geral", "Aparência", "Acessibilidade", "Sobre"):
             self.sections.addItem(section)
         body.addWidget(self.sections)
         self.pages = QStackedWidget()
         body.addWidget(self.pages, 1)
         root.addLayout(body, 1)
-        self.account_page = self._build_account_page()
         self.general_page = self._build_general_page()
         self.appearance_page = self._build_appearance_page()
         self.accessibility_page = self._build_accessibility_page()
+        self.about_page = self._build_about_page()
         for page in (
-            self.account_page, self.general_page,
-            self.appearance_page, self.accessibility_page,
+            self.general_page, self.appearance_page,
+            self.accessibility_page, self.about_page,
         ):
             self.pages.addWidget(page)
         self.sections.currentRowChanged.connect(self.pages.setCurrentIndex)
@@ -86,7 +90,6 @@ class SettingsDialog(QDialog):
         footer_layout.addWidget(self.save_button)
         root.addWidget(footer)
 
-        self._update_account_display(self._account.user)
         style.apply_settings(state.load_settings(), QApplication.instance())
 
     def _browse(self) -> None:
@@ -200,7 +203,9 @@ class SettingsDialog(QDialog):
         heading = QLabel("Acessibilidade")
         heading.setStyleSheet("font-size: 20px; font-weight: 700;")
         root.addWidget(heading)
-        description = QLabel("Ajustes de leitura, contraste e movimento são salvos neste dispositivo.")
+        description = QLabel(
+            "Ajustes de leitura, contraste, movimento e temas sonoros são salvos neste dispositivo."
+        )
         description.setWordWrap(True)
         description.setStyleSheet(f"color: {style.MUTED};")
         root.addWidget(description)
@@ -233,24 +238,74 @@ class SettingsDialog(QDialog):
         self.reduce_motion = QCheckBox("Reduzir movimento e animações")
         self.reduce_motion.setChecked(bool(settings.get("reduce_motion", False)))
         root.addWidget(self.reduce_motion)
+
+        self.theme_volume, self.theme_volume_value = self._accessibility_slider(
+            root, "Volume dos temas", 0, 100,
+            style._setting_int(settings, "theme_volume", 35, 0, 100),
+        )
+        self.theme_fade_in, self.theme_fade_in_value = self._accessibility_slider(
+            root, "Fade in", 0, 10,
+            style._setting_int(settings, "theme_fade_in_seconds", 2, 0, 10),
+            suffix=" s",
+        )
+        self.theme_fade_out, self.theme_fade_out_value = self._accessibility_slider(
+            root, "Fade out", 0, 10,
+            style._setting_int(settings, "theme_fade_out_seconds", 2, 0, 10),
+            suffix=" s",
+        )
+        duration_row = QHBoxLayout()
+        duration_label = QLabel("Duração do tema")
+        self.theme_duration = QComboBox()
+        for label, seconds in (
+            ("Tema completo", 0),
+            ("15 segundos", 15),
+            ("30 segundos", 30),
+            ("1 minuto", 60),
+            ("2 minutos", 120),
+            ("5 minutos", 300),
+        ):
+            self.theme_duration.addItem(label, seconds)
+        self.theme_duration.setAccessibleName("Duração do tema")
+        duration_index = self.theme_duration.findData(
+            style._setting_int(settings, "theme_duration_seconds", 0, 0, 300)
+        )
+        self.theme_duration.setCurrentIndex(
+            duration_index if duration_index >= 0 else self.theme_duration.findData(0)
+        )
+        duration_row.addWidget(duration_label)
+        duration_row.addWidget(self.theme_duration, 1)
+        root.addLayout(duration_row)
+
+        self.theme_play_unfocused = QCheckBox(
+            "Continuar tocando quando o instalador não estiver em foco"
+        )
+        self.theme_play_unfocused.setChecked(bool(settings.get("theme_play_when_unfocused", False)))
+        root.addWidget(self.theme_play_unfocused)
         root.addStretch(1)
 
         self.density_combo.currentIndexChanged.connect(self._save_preferences)
         self.saturation.valueChanged.connect(self._save_preferences)
         self.contrast.valueChanged.connect(self._save_preferences)
         self.reduce_motion.toggled.connect(self._save_preferences)
+        self.theme_volume.valueChanged.connect(self._save_preferences)
+        self.theme_fade_in.valueChanged.connect(self._save_preferences)
+        self.theme_fade_out.valueChanged.connect(self._save_preferences)
+        self.theme_duration.currentIndexChanged.connect(self._save_preferences)
+        self.theme_play_unfocused.toggled.connect(self._save_preferences)
         return page
 
     @staticmethod
-    def _accessibility_slider(parent_layout, title: str, minimum: int, maximum: int, value: int):
+    def _accessibility_slider(
+        parent_layout, title: str, minimum: int, maximum: int, value: int, suffix: str = "%"
+    ):
         row = QHBoxLayout()
         label = QLabel(title)
         slider = QSlider(Qt.Horizontal)
         slider.setRange(minimum, maximum)
         slider.setValue(max(minimum, min(maximum, value)))
         slider.setAccessibleName(title)
-        value_label = QLabel(f"{slider.value()}%")
-        slider.valueChanged.connect(lambda current: value_label.setText(f"{current}%"))
+        value_label = QLabel(f"{slider.value()}{suffix}")
+        slider.valueChanged.connect(lambda current: value_label.setText(f"{current}{suffix}"))
         row.addWidget(label)
         row.addWidget(slider, 1)
         row.addWidget(value_label)
@@ -267,6 +322,11 @@ class SettingsDialog(QDialog):
             "saturation": self.saturation.value(),
             "contrast": self.contrast.value(),
             "reduce_motion": self.reduce_motion.isChecked(),
+            "theme_volume": self.theme_volume.value(),
+            "theme_fade_in_seconds": self.theme_fade_in.value(),
+            "theme_fade_out_seconds": self.theme_fade_out.value(),
+            "theme_duration_seconds": self.theme_duration.currentData(),
+            "theme_play_when_unfocused": self.theme_play_unfocused.isChecked(),
         })
         style.apply_settings(settings, QApplication.instance())
         try:
@@ -291,7 +351,7 @@ class SettingsDialog(QDialog):
             layout.addWidget(text)
         return box, layout
 
-    def _build_account_page(self) -> QWidget:
+    def _build_about_page(self) -> QWidget:
         page = QWidget()
         outer = QVBoxLayout(page)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -304,342 +364,36 @@ class SettingsDialog(QDialog):
         scroll.setWidget(content)
         outer.addWidget(scroll)
 
-        heading = QLabel("Conta")
+        heading = QLabel("Sobre")
         heading.setStyleSheet("font-size: 20px; font-weight: 700;")
         root.addWidget(heading)
-        notice = QLabel(
-            "A conta usa exclusivamente a API oficial do Phantasie Translate. "
-            "É necessária conexão; a sessão e os cookies ficam apenas na memória do instalador."
-        )
-        notice.setWordWrap(True)
-        notice.setStyleSheet(f"color: {style.MUTED};")
-        root.addWidget(notice)
+        description = QLabel("Acesse as redes oficiais de cada equipe.")
+        description.setWordWrap(True)
+        description.setStyleSheet(f"color: {style.MUTED};")
+        root.addWidget(description)
 
-        box, layout = self._section("Sessão")
-        self.account_status = QLabel("Desconectado. Atualize a sessão ou entre com sua conta.")
-        self.account_status.setTextFormat(Qt.PlainText)
-        self.account_status.setWordWrap(True)
-        self.account_identity = QLabel("")
-        self.account_identity.setTextFormat(Qt.PlainText)
-        self.account_identity.setWordWrap(True)
-        self.account_role = QLabel("")
-        self.account_role.setTextFormat(Qt.PlainText)
-        self.account_role.setStyleSheet(f"color: {style.CYAN}; font-weight: 700;")
-        layout.addWidget(self.account_status)
-        layout.addWidget(self.account_identity)
-        layout.addWidget(self.account_role)
-
-        self.username_edit = QLineEdit()
-        self.username_edit.setPlaceholderText("Nome de usuário")
-        self.username_edit.setAccessibleName("Nome de usuário para cadastro")
-        self.username_edit.hide()
-        self.email_edit = QLineEdit()
-        self.email_edit.setPlaceholderText("E-mail")
-        self.email_edit.setAccessibleName("E-mail da conta")
-        self.password_edit = QLineEdit()
-        self.password_edit.setPlaceholderText("Senha")
-        self.password_edit.setEchoMode(QLineEdit.Password)
-        self.password_edit.setAccessibleName("Senha da conta")
-        layout.addWidget(self.username_edit)
-        layout.addWidget(self.email_edit)
-        layout.addWidget(self.password_edit)
-        auth_row = QHBoxLayout()
-        self.submit_auth = QPushButton("ENTRAR")
-        self.submit_auth.clicked.connect(self._submit_auth)
-        self.toggle_register = QPushButton("Criar uma conta")
-        self.toggle_register.clicked.connect(self._toggle_register)
-        auth_row.addWidget(self.submit_auth)
-        auth_row.addWidget(self.toggle_register)
-        layout.addLayout(auth_row)
-
-        session_row = QHBoxLayout()
-        self.refresh_session = QPushButton("Atualizar sessão")
-        self.refresh_session.clicked.connect(self._refresh_session)
-        self.logout_button = QPushButton("Sair")
-        self.logout_button.clicked.connect(self._logout)
-        session_row.addWidget(self.refresh_session)
-        session_row.addWidget(self.logout_button)
-        session_row.addStretch(1)
-        layout.addLayout(session_row)
-        self.session_box = box
-        root.addWidget(box)
-
-        social, social_layout = self._section(
-            "Conecte-se conosco",
-            "Os links sociais abrem no navegador padrão. Entrar com Google ou Discord abre o OAuth oficial do site.",
-        )
-        social_row = QHBoxLayout()
-        for name, url in self.SOCIAL_LINKS:
-            button = QPushButton(name)
-            button.setToolTip(f"Abrir {name} oficial em uma página externa")
-            button.setAccessibleName(f"Abrir {name} oficial")
-            button.clicked.connect(lambda _checked=False, target=url: self._open_external(target))
-            social_row.addWidget(button)
-        social_layout.addLayout(social_row)
-        oauth_row = QHBoxLayout()
-        for provider in account.OAUTH_PROVIDERS:
-            button = QPushButton(f"Entrar com {provider.title()}")
-            button.setToolTip(f"Abrir autenticação oficial do site com {provider.title()}")
-            button.clicked.connect(lambda _checked=False, name=provider: self._open_oauth(name))
-            oauth_row.addWidget(button)
-        social_layout.addLayout(oauth_row)
-        root.addWidget(social)
-
-        favorites, fav_layout = self._section(
-            "Favoritos sincronizados",
-            "A sincronização exige login e a API oficial. Os IDs são enviados como contentId; "
-            "o instalador não presume que IDs de catálogos diferentes sejam equivalentes.",
-        )
-        self.open_site_favorites = QPushButton("Abrir favoritos no site")
-        self.open_site_favorites.setToolTip("Abrir https://www.phantasietranslate.com.br/favoritos no navegador")
-        self.open_site_favorites.clicked.connect(
-            lambda: self._open_external("https://www.phantasietranslate.com.br/favoritos")
-        )
-        fav_layout.addWidget(self.open_site_favorites)
-        local_title = QLabel("Favoritos locais para importar")
-        local_title.setStyleSheet("font-weight: 600;")
-        fav_layout.addWidget(local_title)
-        local_row = QHBoxLayout()
-        self.local_favorite_edit = QLineEdit()
-        self.local_favorite_edit.setPlaceholderText("ID de conteúdo do site")
-        self.local_favorite_edit.setAccessibleName("ID de conteúdo para favorito local")
-        self.local_favorite_add = QPushButton("Adicionar ID local")
-        self.local_favorite_add.clicked.connect(self._add_local_favorite)
-        local_row.addWidget(self.local_favorite_edit, 1)
-        local_row.addWidget(self.local_favorite_add)
-        fav_layout.addLayout(local_row)
-        self.local_favorites = QListWidget()
-        self.local_favorites.setAccessibleName("Favoritos locais a importar")
-        self.local_favorites.setMaximumHeight(90)
-        fav_layout.addWidget(self.local_favorites)
-        local_actions = QHBoxLayout()
-        self.local_favorite_remove = QPushButton("Remover selecionado")
-        self.local_favorite_remove.clicked.connect(self._remove_local_favorite)
-        self.import_local_favorites = QPushButton("Importar lista local para a conta")
-        self.import_local_favorites.clicked.connect(self._import_local_favorites)
-        local_actions.addWidget(self.local_favorite_remove)
-        local_actions.addWidget(self.import_local_favorites)
-        fav_layout.addLayout(local_actions)
-
-        remote_title = QLabel("Favoritos da conta")
-        remote_title.setStyleSheet("font-weight: 600;")
-        fav_layout.addWidget(remote_title)
-        self.remote_favorites = QListWidget()
-        self.remote_favorites.setAccessibleName("Favoritos sincronizados da conta")
-        self.remote_favorites.setMaximumHeight(110)
-        fav_layout.addWidget(self.remote_favorites)
-        remote_row = QHBoxLayout()
-        self.sync_favorites = QPushButton("Sincronizar (GET)")
-        self.sync_favorites.clicked.connect(self._sync_favorites)
-        self.remote_favorite_edit = QLineEdit()
-        self.remote_favorite_edit.setPlaceholderText("contentId para adicionar")
-        self.remote_favorite_edit.setAccessibleName("ID de conteúdo para adicionar à conta")
-        self.add_remote_favorite = QPushButton("Adicionar")
-        self.add_remote_favorite.clicked.connect(self._add_remote_favorite)
-        self.remove_remote_favorite = QPushButton("Remover selecionado")
-        self.remove_remote_favorite.clicked.connect(self._remove_remote_favorite)
-        remote_row.addWidget(self.sync_favorites)
-        remote_row.addWidget(self.remote_favorite_edit, 1)
-        remote_row.addWidget(self.add_remote_favorite)
-        remote_row.addWidget(self.remove_remote_favorite)
-        fav_layout.addLayout(remote_row)
-        self.favorite_status = QLabel("Nenhuma sincronização nesta sessão.")
-        self.favorite_status.setTextFormat(Qt.PlainText)
-        self.favorite_status.setWordWrap(True)
-        self.favorite_status.setStyleSheet(f"color: {style.MUTED}; font-size: 11px;")
-        fav_layout.addWidget(self.favorite_status)
-        root.addWidget(favorites)
+        self.social_buttons = {}
+        for group_name, links in self.SOCIAL_LINK_GROUPS:
+            section, section_layout = self._section(group_name)
+            row = QHBoxLayout()
+            for name, url in links:
+                button = QPushButton(name)
+                button.setToolTip(f"Abrir {name} oficial de {group_name}")
+                button.setAccessibleName(f"Abrir {name} oficial de {group_name}")
+                button.clicked.connect(
+                    lambda _checked=False, target=url: self._open_external(target)
+                )
+                self.social_buttons[(group_name, name)] = button
+                row.addWidget(button)
+            row.addStretch(1)
+            section_layout.addLayout(row)
+            root.addWidget(section)
         root.addStretch(1)
-
-        self._populate_local_favorites()
         return page
-
-    def _update_account_display(self, user: Optional[dict]) -> None:
-        connected = bool(user)
-        self.account_status.setText("Conectado à conta remota." if connected else "Desconectado.")
-        self.account_identity.setText(
-            f"{user.get('username') or user.get('email')}\n{user.get('email')}" if connected else ""
-        )
-        role = (user.get("role") or "").strip().lower() if connected else ""
-        role_name = {"administrador": "Administrador", "editor": "Editor"}.get(role, "Usuário Comum")
-        self.account_role.setText(f"Papel informado pelo servidor: {role_name}" if connected else "")
-        role_color = {"administrador": style.ORANGE, "editor": style.CYAN}.get(role, style.MUTED)
-        self.account_role.setStyleSheet(f"color: {role_color}; font-weight: 700;")
-        for widget in (
-            self.username_edit, self.email_edit, self.password_edit,
-            self.submit_auth, self.toggle_register,
-        ):
-            widget.setVisible(not connected and (widget is not self.username_edit or self._register_mode))
-        self.refresh_session.setVisible(not connected)
-        self.logout_button.setVisible(connected)
-
-    @property
-    def _register_mode(self) -> bool:
-        return getattr(self, "__register_mode", False)
-
-    @_register_mode.setter
-    def _register_mode(self, value: bool) -> None:
-        self.__register_mode = value
-
-    def _toggle_register(self) -> None:
-        self._register_mode = not self._register_mode
-        self.username_edit.setVisible(self._register_mode)
-        self.submit_auth.setText("CRIAR CONTA" if self._register_mode else "ENTRAR")
-        self.toggle_register.setText("Já tenho uma conta" if self._register_mode else "Criar uma conta")
-
-    def _set_account_busy(self, busy: bool) -> None:
-        self._busy = busy
-        for button in (
-            self.submit_auth, self.refresh_session, self.logout_button,
-            self.sync_favorites, self.add_remote_favorite, self.remove_remote_favorite,
-            self.import_local_favorites, self.local_favorite_add, self.local_favorite_remove,
-        ):
-            button.setEnabled(not busy)
-
-    def _run_account_task(self, work, done, *, clear_password=False) -> None:
-        if self._busy:
-            return
-        self._set_account_busy(True)
-
-        def on_done(result):
-            self._set_account_busy(False)
-            if clear_password:
-                self.password_edit.clear()
-            done(result)
-
-        def on_fail(error):
-            self._set_account_busy(False)
-            if clear_password:
-                self.password_edit.clear()
-            self.account_status.setText(str(error))
-            self.account_status.setStyleSheet(f"color: {style.ORANGE};")
-            self._update_account_display(self._account.user)
-            self.account_status.setText(str(error))
-
-        run_task(work, on_done=on_done, on_fail=on_fail)
-
-    def _submit_auth(self) -> None:
-        email = self.email_edit.text().strip()
-        password = self.password_edit.text()
-        username = self.username_edit.text().strip()
-        if not email or not password or (self._register_mode and not username):
-            self.account_status.setText("Informe e-mail, senha e, no cadastro, nome de usuário.")
-            return
-
-        def work(_emit):
-            if self._register_mode:
-                return self._account.register(username, email, password)
-            return self._account.login(email, password)
-
-        def done(user):
-            self._update_account_display(user)
-            self.account_status.setStyleSheet("")
-            if user:
-                self._sync_favorites()
-
-        self._run_account_task(work, done, clear_password=True)
-
-    def _refresh_session(self) -> None:
-        def done(user):
-            self._update_account_display(user)
-            self.account_status.setStyleSheet("")
-            if user:
-                self._sync_favorites()
-        self._run_account_task(lambda _emit: self._account.refresh_session(), done)
-
-    def _logout(self) -> None:
-        def done(_):
-            self.remote_favorites.clear()
-            self._update_account_display(None)
-            self.account_status.setStyleSheet("")
-            self.favorite_status.setText("Sessão encerrada.")
-        self._run_account_task(lambda _emit: self._account.logout(), done)
-
-    def _sync_favorites(self) -> None:
-        def done(values):
-            self.remote_favorites.clear()
-            for content_id in values:
-                self.remote_favorites.addItem(content_id)
-            self.favorite_status.setText(f"{len(values)} favorito(s) recebidos da conta.")
-        self._run_account_task(lambda _emit: self._account.favorites(), done)
-
-    @staticmethod
-    def _valid_content_id(value: str) -> str:
-        value = value.strip()
-        return value if value and len(value) <= 200 else ""
-
-    def _add_remote_favorite(self) -> None:
-        content_id = self._valid_content_id(self.remote_favorite_edit.text())
-        if not content_id:
-            self.favorite_status.setText("Informe um contentId válido.")
-            return
-        self._run_account_task(
-            lambda _emit: self._account.add_favorite(content_id),
-            lambda values: self._show_remote_favorites(values, f"Favorito adicionado: {content_id}"),
-        )
-
-    def _remove_remote_favorite(self) -> None:
-        item = self.remote_favorites.currentItem()
-        if not item:
-            self.favorite_status.setText("Selecione um favorito da conta para remover.")
-            return
-        content_id = item.text()
-        self._run_account_task(
-            lambda _emit: self._account.remove_favorite(content_id),
-            lambda values: self._show_remote_favorites(values, f"Favorito removido: {content_id}"),
-        )
-
-    def _show_remote_favorites(self, values: list[str], message: str) -> None:
-        self.remote_favorites.clear()
-        self.remote_favorites.addItems(values)
-        self.favorite_status.setText(message)
-
-    def _populate_local_favorites(self) -> None:
-        self.local_favorites.clear()
-        self.local_favorites.addItems(state.load_local_favorites())
-
-    def _add_local_favorite(self) -> None:
-        content_id = self._valid_content_id(self.local_favorite_edit.text())
-        if not content_id:
-            self.favorite_status.setText("Informe um ID de conteúdo válido para guardar localmente.")
-            return
-        values = state.load_local_favorites()
-        if content_id not in values:
-            values.append(content_id)
-            state.save_local_favorites(values)
-        self.local_favorite_edit.clear()
-        self._populate_local_favorites()
-
-    def _remove_local_favorite(self) -> None:
-        item = self.local_favorites.currentItem()
-        if not item:
-            self.favorite_status.setText("Selecione um ID local para remover.")
-            return
-        state.save_local_favorites(
-            [value for value in state.load_local_favorites() if value != item.text()]
-        )
-        self._populate_local_favorites()
-
-    def _import_local_favorites(self) -> None:
-        values = state.load_local_favorites()
-        if not values:
-            self.favorite_status.setText("Adicione IDs locais antes de importar a lista.")
-            return
-        self._run_account_task(
-            lambda _emit: self._account.import_favorites(values),
-            lambda remote: self._show_remote_favorites(remote, f"{len(remote)} favorito(s) importado(s) para a conta."),
-        )
 
     @staticmethod
     def _open_external(url: str) -> None:
         QDesktopServices.openUrl(QUrl(url))
-
-    def _open_oauth(self, provider: str) -> None:
-        self._open_external(account.AccountClient.oauth_url(provider))
-        self.account_status.setText(
-            "OAuth aberto no navegador. Por segurança, cookies do navegador não são compartilhados "
-            "com o instalador; use e-mail e senha para criar a sessão nesta janela."
-        )
 
     def _save(self) -> None:
         settings = state.load_settings()
@@ -661,6 +415,11 @@ class SettingsDialog(QDialog):
             "saturation": self.saturation.value(),
             "contrast": self.contrast.value(),
             "reduce_motion": self.reduce_motion.isChecked(),
+            "theme_volume": self.theme_volume.value(),
+            "theme_fade_in_seconds": self.theme_fade_in.value(),
+            "theme_fade_out_seconds": self.theme_fade_out.value(),
+            "theme_duration_seconds": self.theme_duration.currentData(),
+            "theme_play_when_unfocused": self.theme_play_unfocused.isChecked(),
         })
         try:
             state.save_settings(settings)

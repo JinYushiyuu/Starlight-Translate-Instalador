@@ -112,22 +112,3 @@ def test_local_favorites_store_only_content_ids(tmp_path, monkeypatch):
     state.save_local_favorites([" game-a ", "", "game-a", 42])
     assert state.load_local_favorites() == ["game-a"]
     assert json.loads((tmp_path / "local_favorites.json").read_text(encoding="utf-8")) == ["game-a"]
-
-
-def test_settings_account_section_is_first_and_role_is_display_only(monkeypatch, tmp_path):
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    qt = pytest.importorskip("PySide6.QtWidgets")
-    from starlight.ui.dialogs import SettingsDialog
-
-    app = qt.QApplication.instance() or qt.QApplication([])
-    monkeypatch.setenv("STARLIGHT_CONFIG_DIR", str(tmp_path))
-    dialog = SettingsDialog()
-    assert dialog.sections.item(0).text() == "Conta"
-    assert dialog.sections.item(1).text() == "Geral"
-
-    dialog._update_account_display({"id": "u1", "username": "Ana", "email": "a@b", "role": "administrador"})
-    assert dialog.account_role.text() == "Papel informado pelo servidor: Administrador"
-    dialog._update_account_display({"id": "u2", "username": "Bia", "email": "b@b", "role": "unknown"})
-    assert dialog.account_role.text() == "Papel informado pelo servidor: Usuário Comum"
-    dialog.close()
-    del app

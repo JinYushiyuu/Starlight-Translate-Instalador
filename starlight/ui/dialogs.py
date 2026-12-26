@@ -7,14 +7,15 @@ from typing import Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLineEdit, QPushButton, QVBoxLayout,
 )
 
-from .. import __version__, app_config, installer, state, steam
+from .. import installer, steam
 from ..catalog import Game
 from ..fsutil import requirement_met
 from . import style
+from .settings_dialog import SettingsDialog
 from .tasks import run_task
 
 
@@ -45,9 +46,10 @@ class FindGameDialog(QDialog):
         root.addWidget(sub)
 
         row = QHBoxLayout()
-        self.btn_auto = QPushButton("🔍  Procurar automaticamente")
+        self.btn_auto = QPushButton("Procurar automaticamente")
+        self.btn_auto.setAccessibleName("Procurar a pasta do jogo automaticamente")
         self.btn_auto.clicked.connect(self._auto)
-        self.btn_manual = QPushButton("📂  Selecionar manualmente")
+        self.btn_manual = QPushButton("Selecionar pasta manualmente")
         self.btn_manual.clicked.connect(self._manual)
         row.addWidget(self.btn_auto)
         row.addWidget(self.btn_manual)
@@ -126,7 +128,7 @@ class FindGameDialog(QDialog):
 
         def done(found):
             self._busy = False
-            self.btn_auto.setText("🔍  Procurar automaticamente")
+            self.btn_auto.setText("Procurar automaticamente")
             self.btn_manual.setEnabled(True)
             if found:
                 self._set_folder(Path(found))
@@ -168,75 +170,5 @@ def _is_windows() -> bool:
 
 
 def _set_mark(label: QLabel, ok: bool) -> None:
-    label.setText("✅ Encontrado" if ok else "❌ Não encontrado")
+    label.setText("Encontrado" if ok else "Não encontrado")
     label.setStyleSheet(f"color: {style.GREEN if ok else style.RED}; font-weight: 700;")
-
-
-class SettingsDialog(QDialog):
-    def __init__(self, parent=None, catalog_info: str = ""):
-        super().__init__(parent)
-        self.setWindowTitle("Configurações")
-        self.setMinimumWidth(560)
-        s = state.load_settings()
-
-        root = QVBoxLayout(self)
-        root.setContentsMargins(24, 22, 24, 22)
-        root.setSpacing(12)
-
-        t = QLabel("Pasta de downloads")
-        t.setStyleSheet("font-size: 15px; font-weight: 700;")
-        root.addWidget(t)
-        obs = QLabel("O .zip baixado é apagado depois que a tradução é instalada.")
-        obs.setStyleSheet(f"color: {style.MUTED}; font-size: 11px;")
-        root.addWidget(obs)
-
-        row = QHBoxLayout()
-        self.edit = QLineEdit(str(state.download_dir()))
-        self.edit.setStyleSheet(f"background: {style.SIDEBAR}; border: none; padding: 8px; border-radius: 4px;")
-        btn = QPushButton("📁")
-        btn.clicked.connect(self._browse)
-        row.addWidget(self.edit, 1)
-        row.addWidget(btn)
-        root.addLayout(row)
-
-        self.chk_tr = QCheckBox("Avisar quando houver atualização das traduções instaladas")
-        self.chk_tr.setChecked(bool(s.get("check_translation_updates", True)))
-        self.chk_in = QCheckBox("Verificar atualizações do instalador ao abrir")
-        self.chk_in.setChecked(bool(s.get("check_installer_updates", True)))
-        root.addWidget(self.chk_tr)
-        root.addWidget(self.chk_in)
-
-        info = QLabel(f"Instalador v{__version__}   •   {catalog_info}")
-        info.setStyleSheet(f"color: {style.MUTED}; font-size: 11px;")
-        info.setWordWrap(True)
-        root.addWidget(info)
-        if not app_config.is_configured():
-            warn = QLabel("⚠ Os endereços do GitHub ainda não foram configurados (starlight/app_config.py): "
-                          "usando só o catálogo que vem dentro do instalador.")
-            warn.setStyleSheet("color: #f1c40f; font-size: 11px;")
-            warn.setWordWrap(True)
-            root.addWidget(warn)
-
-        ok = QPushButton("SALVAR")
-        ok.setMinimumHeight(40)
-        style.style_button(ok, "primary")
-        ok.clicked.connect(self._save)
-        root.addWidget(ok)
-
-    def _browse(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Selecione a pasta para downloads", self.edit.text())
-        if d:
-            self.edit.setText(d)
-
-    def _save(self) -> None:
-        s = state.load_settings()
-        path = self.edit.text().strip()
-        try:
-            Path(path).mkdir(parents=True, exist_ok=True)
-            s["download_dir"] = path
-        except OSError:
-            pass
-        s["check_translation_updates"] = self.chk_tr.isChecked()
-        s["check_installer_updates"] = self.chk_in.isChecked()
-        state.save_settings(s)
-        self.accept()

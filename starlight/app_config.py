@@ -25,7 +25,7 @@ ASSET_LINUX = "Starlight-Translate-Instalador-linux-x86_64"
 
 USER_AGENT = "Starlight-Translate-Instalador"
 
-APP_TITLE = "Starlight Translate Instalador"
+APP_TITLE = "Phantasie Translate Instalador"
 CREDITS_LINE = "Desenvolvido por Jin_Yushiyuu"
 
 

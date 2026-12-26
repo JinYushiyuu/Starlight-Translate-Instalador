@@ -191,4 +191,4 @@ def test_release_nova_vira_botao_atualizar(monkeypatch):
     monkeypatch.setattr(catalog.requests, "get", lambda *a, **k: Resp(200, release("v1.1"), etag='W/"2"'))
     cat2, g2, v2 = game_com_github()
     catalog.refresh_github_releases(cat2)
-    assert compute_action(v2, rec, opts=opts, chosen={}) == ("update", "ATUALIZAR  →  1.1")
+    assert compute_action(v2, rec, opts=opts, chosen={}) == ("update", "ATUALIZAR  1.1")

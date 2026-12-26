@@ -11,8 +11,9 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 PySide6 = pytest.importorskip("PySide6")
-from PySide6.QtCore import QEventLoop, QTimer
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtCore import QEventLoop, Qt, QTimer
+from PySide6.QtGui import QFontDatabase
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QTabWidget
 
 from starlight import catalog, installer, state
 from starlight.ui import style
@@ -30,6 +31,10 @@ def zbytes(files):
 @pytest.fixture(scope="module")
 def app():
     a = QApplication.instance() or QApplication([])
+    if os.name == "nt":
+        windows_font = Path(os.environ.get("WINDIR", "C:\\Windows")) / "Fonts" / "segoeui.ttf"
+        if windows_font.exists():
+            QFontDatabase.addApplicationFont(str(windows_font))
     a.setStyleSheet(style.QSS)
     return a
 
@@ -157,6 +162,26 @@ def test_render_screenshots(env, tmp_path):
     out.mkdir(exist_ok=True, parents=True)
     w.grab().save(str(out / "p5r.png"))
     assert (out / "p5r.png").stat().st_size > 5000
+
+
+def test_phantasie_visual_system_is_responsive_and_keyboard_accessible(env, app):
+    w, _, _, _, _ = env
+    w.resize(900, 640)
+    w.show()
+    app.processEvents()
+
+    assert w.windowTitle().startswith("Phantasie Translate")
+    assert w.minimumWidth() == 900
+    assert w.findChild(QLabel, "phantasieBrand") is not None
+    assert w.findChild(QTabWidget) is None
+    assert w.footer_identity.text() == "Phantasie Translate • v2.4.7"
+    assert w.footer_avatar.pixmap() is not None and not w.footer_avatar.pixmap().isNull()
+    assert w.btn_cfg.accessibleName() == "Abrir configurações"
+    assert w.btn_cfg.text() == "Configurações"
+    assert w.btn_redo.text() == "Reparar"
+    assert w.btn_cfg.focusPolicy() != Qt.NoFocus
+    assert w.drawer._cards["v2"].focusPolicy() != Qt.NoFocus
+    assert "QPushButton:focus" in style.QSS and "QComboBox:focus" in style.QSS
 
 
 def _opts_env(env):

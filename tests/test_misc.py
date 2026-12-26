@@ -151,6 +151,6 @@ def test_linux_shortcut_created(tmp_path, monkeypatch):
     monkeypatch.setattr(shortcut.Path, "home", staticmethod(lambda: tmp_path))
     monkeypatch.setattr(shortcut.paths, "executable_path", lambda: fake_exe)
     made = shortcut.create()
-    desktop = tmp_path / "data" / "applications" / "starlight-translate.desktop"
+    desktop = tmp_path / "data" / "applications" / "phantasie-translate.desktop"
     assert str(desktop) in made and f'Exec="{fake_exe}"' in desktop.read_text()
     assert os.access(fake_exe, os.X_OK)

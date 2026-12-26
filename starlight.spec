@@ -21,6 +21,6 @@ exe = EXE(
     [],
     name=NAME,
     console=False,
-    icon="img/icon-app/Sophie.ico" if IS_WIN else None,
+    icon="img/icon-app/Phantasie.ico" if IS_WIN else None,
     upx=False,
 )

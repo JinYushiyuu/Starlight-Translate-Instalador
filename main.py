@@ -24,10 +24,10 @@ def main() -> int:
     selfupdate.cleanup_leftovers()
     app = QApplication(sys.argv)
     app.setApplicationName(app_config.APP_TITLE)
-    app.setStyleSheet(style.QSS)
-    icon = paths.resource("img/icon-app/Sophie.png")
+    style.apply_settings(state.load_settings(), app)
+    icon = paths.resource("img/icon-app/Phantasie.png")
     if not icon.exists():
-        icon = paths.resource("img/icon-app/Sophie.ico")
+        icon = paths.resource("img/icon-app/Phantasie.ico")
     if icon.exists():
         app.setWindowIcon(QIcon(str(icon)))
 

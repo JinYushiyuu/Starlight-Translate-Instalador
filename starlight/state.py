@@ -32,6 +32,13 @@ DEFAULT_SETTINGS = {
     "download_dir": "",
     "check_installer_updates": True,
     "check_translation_updates": True,
+    "theme": "phantasie",
+    "text_scale": 100,
+    "underline_links": False,
+    "ui_density": "comfortable",
+    "saturation": 100,
+    "contrast": 100,
+    "reduce_motion": False,
 }
 
 
@@ -39,6 +46,8 @@ def load_settings() -> dict:
     with _lock:
         d = dict(DEFAULT_SETTINGS)
         d.update(_read("settings.json", {}))
+        if d.get("theme") in ("classic_starlight", "device"):
+            d["theme"] = "phantasie"
         return d
 
 
@@ -52,6 +61,27 @@ def download_dir() -> Path:
     p = Path(raw) if raw else paths.default_download_dir()
     p.mkdir(parents=True, exist_ok=True)
     return p
+
+
+def load_local_favorites() -> list[str]:
+    """IDs de conteúdo escolhidos pelo usuário para importação na conta do site."""
+    with _lock:
+        values = _read("local_favorites.json", [])
+    if not isinstance(values, list):
+        return []
+    return list(dict.fromkeys(
+        value.strip() for value in values
+        if isinstance(value, str) and value.strip()
+    ))
+
+
+def save_local_favorites(values: list[str]) -> None:
+    safe_values = list(dict.fromkeys(
+        value.strip() for value in values
+        if isinstance(value, str) and value.strip()
+    ))
+    with _lock:
+        _write("local_favorites.json", safe_values)
 
 
 # --- traduções instaladas: game_id -> {"path", "version_id", "version"} ------ #

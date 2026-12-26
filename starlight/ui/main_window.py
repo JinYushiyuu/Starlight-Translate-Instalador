@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QScrollArea, QSizePolicy, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, app_config, catalog, installer, selfupdate, shortcut, state
+from .. import __version__, app_config, catalog, installer, paths, selfupdate, shortcut, state
 from ..catalog import Catalog, Game, Option, Version
 from ..download import Downloader, DownloadCancelled, DownloadError, file_sha256
 from .. import project_gallery
@@ -55,10 +55,10 @@ def compute_action(
         if rec_sig is None:  # registro antigo, sem opções
             rec_sig = sig if rec.get("version") == version.version else version.version
         if rec_sig == sig:
-            return "installed", "✓  INSTALADA"
+            return "installed", "INSTALADA"
         same_choices = catalog.normalize_options(opts, rec.get("options")) == chosen
         if rec.get("version") != version.version or same_choices:
-            kind, text = "update", f"ATUALIZAR  →  {version.version}"
+            kind, text = "update", f"ATUALIZAR  {version.version}"
         else:
             kind, text = "options", "APLICAR OPÇÕES"
     elif rec is not None:
@@ -115,7 +115,7 @@ def pending_updates(cat: Catalog) -> list[tuple[Game, Version]]:
 # Widgets
 # --------------------------------------------------------------------------- #
 class GameDelegate(QStyledItemDelegate):
-    H = 52
+    H = 56
 
     def sizeHint(self, option, index):
         return QSize(option.rect.width(), self.H)
@@ -127,22 +127,30 @@ class GameDelegate(QStyledItemDelegate):
         selected = bool(option.state & QStyle.State_Selected)
         hover = bool(option.state & QStyle.State_MouseOver)
         if selected or hover:
-            p.fillRect(r, QColor(style.CARD_HOVER if selected else style.CARD))
+            card = QRectF(r.left() + 5, r.top() + 3, r.width() - 10, r.height() - 6)
+            path = QPainterPath()
+            path.addRoundedRect(card, 7, 7)
+            p.fillPath(path, QColor(style.CARD_SELECTED if selected else style.CARD))
+            if selected:
+                p.fillRect(QRect(r.left() + 5, r.top() + 11, 3, r.height() - 22), QColor(style.ACCENT))
+            if option.state & QStyle.State_HasFocus:
+                p.setPen(QColor(style.ACCENT))
+                p.drawRoundedRect(card, 7, 7)
         icon = index.data(Qt.DecorationRole)
         if isinstance(icon, QIcon):
             icon.paint(p, QRect(r.left() + 14, r.top() + (r.height() - 32) // 2, 32, 32))
         badge = index.data(ROLE_BADGE) or ""
         right_pad = 44 if badge else 12
         text_rect = QRect(r.left() + 58, r.top(), r.width() - 58 - right_pad, r.height())
-        p.setPen(QColor("#ffffff" if (selected or hover) else style.MUTED))
+        p.setPen(QColor(style.TEXT if (selected or hover) else style.MUTED))
         f = QFont(option.font)
         f.setPointSizeF(9.5)
         p.setFont(f)
         p.drawText(text_rect, Qt.AlignVCenter | Qt.TextWordWrap, index.data(Qt.DisplayRole))
         if badge:
             color = {"update": style.ORANGE, "installed": style.GREEN}.get(badge, style.CARD_HOVER)
-            sym = {"update": "⬆", "installed": "✓"}.get(badge, "")
-            br = QRectF(r.right() - 34, r.top() + (r.height() - 22) / 2, 24, 22)
+            sym = {"update": "UPD", "installed": "OK"}.get(badge, "")
+            br = QRectF(r.right() - 38, r.top() + (r.height() - 22) / 2, 30, 22)
             path = QPainterPath()
             path.addRoundedRect(br, 6, 6)
             p.fillPath(path, QColor(color))
@@ -185,14 +193,15 @@ class BannerWidget(QWidget):
 
     def paintEvent(self, e):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor("#0b121a"))
+        p.fillRect(self.rect(), QColor(style.SIDEBAR))
         if self._pm is None:
             p.setPen(QColor(255, 255, 255, 80))
             f = QFont(self.font())
             f.setPointSize(20)
             f.setBold(True)
             p.setFont(f)
-            p.drawText(self.rect(), Qt.AlignCenter, "STARLIGHT TRANSLATE")
+            p.setPen(QColor(style.ACCENT))
+            p.drawText(self.rect(), Qt.AlignCenter, "PHANTASIE TRANSLATE")
         else:
             p.setRenderHint(QPainter.SmoothPixmapTransform)
             s = self._pm.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
@@ -203,8 +212,8 @@ class BannerWidget(QWidget):
             p.drawPixmap(int(x), int(y), s)
             p.setOpacity(1.0)
         g = QLinearGradient(0, self.height() * 0.45, 0, self.height())
-        g.setColorAt(0, QColor(11, 18, 26, 0))
-        g.setColorAt(1, QColor(11, 18, 26, 210))
+        g.setColorAt(0, QColor(10, 10, 11, 0))
+        g.setColorAt(1, QColor(10, 10, 11, 225))
         p.fillRect(self.rect(), g)
 
 
@@ -226,9 +235,8 @@ class VersionDrawer(QFrame):
         lay.setSpacing(8)
         self.head = QPushButton()
         self.head.setCursor(Qt.PointingHandCursor)
-        self.head.setFocusPolicy(Qt.NoFocus)
-        self.head.setStyleSheet("QPushButton { text-align: left; background: transparent; font-size: 13px; font-weight: 700; padding: 2px 0; }"
-                                "QPushButton:hover { background: transparent; color: #00bbf9; }")
+        self.head.setStyleSheet(f"QPushButton {{ text-align: left; background: transparent; border: none; font-size: 13px; font-weight: 700; padding: 2px 0; }}"
+                                f"QPushButton:hover {{ background: transparent; color: {style.ACCENT}; }}")
         self.head.clicked.connect(self._toggle)
         lay.addWidget(self.head)
         self.body = QWidget()
@@ -264,12 +272,11 @@ class VersionDrawer(QFrame):
             if game.download_blocked or not v.available:
                 tag = "em breve"
             elif rec and rec.get("version_id") == v.id:
-                tag = "✓ instalada" if rec.get("version") == v.version else "⬆ atualização"
+                tag = "Instalada" if rec.get("version") == v.version else "Atualização"
             b = QPushButton(f"{v.label}\n{tag or 'v' + v.version}")
             b.setCheckable(True)
             b.setMinimumSize(120, 58)
             b.setCursor(Qt.PointingHandCursor)
-            b.setFocusPolicy(Qt.NoFocus)
             b.clicked.connect(lambda _=False, vid=v.id: self.selected.emit(vid))
             self.row.addWidget(b)
             self._cards[v.id] = b
@@ -282,10 +289,11 @@ class VersionDrawer(QFrame):
             on = vid == current
             b.setChecked(on)
             installed = bool(rec and rec.get("version_id") == vid)
-            border = style.GREEN if installed else (style.CYAN if on else "transparent")
+            border = style.GREEN if installed and not on else (style.ACCENT if on else "transparent")
             b.setStyleSheet(
-                f"QPushButton {{ background: {style.CARD_HOVER if on else style.CARD}; border: 2px solid {border}; border-radius: 6px; font-size: 12px; }}"
+                f"QPushButton {{ background: {style.CARD_SELECTED if on else style.CARD}; border: 2px solid {border}; border-radius: 7px; font-size: 12px; }}"
                 f"QPushButton:hover {{ background: {style.CARD_HOVER}; }}"
+                f"QPushButton:focus {{ border: 2px solid {style.ACCENT}; }}"
             )
         v = next((x for x in self._versions if x.id == current), None)
         self.notes.setText(v.notes if v and v.notes else "")
@@ -293,8 +301,8 @@ class VersionDrawer(QFrame):
         self._refresh_head(v)
 
     def _refresh_head(self, v: Optional[Version]) -> None:
-        arrow = "▾" if self._open else "▸"
-        self.head.setText(f"Versão da tradução:  {v.label if v else '-'}   {arrow}")
+        state = "[-]" if self._open else "[+]"
+        self.head.setText(f"Versão da tradução:  {v.label if v else '-'}   {state}")
 
     def _toggle(self) -> None:
         self._open = not self._open
@@ -434,7 +442,7 @@ class LinuxBox(QFrame):
 
     def _copy(self) -> None:
         QApplication.clipboard().setText(self.command.text())
-        self.btn_copy.setText("COPIADO ✓")
+        self.btn_copy.setText("COPIADO")
 
 
 # --------------------------------------------------------------------------- #
@@ -443,8 +451,8 @@ class LinuxBox(QFrame):
 class MainWindow(QWidget):
     def __init__(self, cat: Catalog):
         super().__init__()
-        self.setWindowTitle(f"Starlight Launcher  •  v{__version__}")
-        self.setMinimumSize(1050, 740)
+        self.setWindowTitle(f"Phantasie Translate  •  v{__version__}")
+        self.setMinimumSize(900, 640)
         self.resize(1100, 760)
         self.catalog = cat
         self._busy = False
@@ -479,47 +487,104 @@ class MainWindow(QWidget):
 
         body = QHBoxLayout()
         body.setSpacing(0)
-        outer.addLayout(body, 1)
+        installer_page = QWidget()
+        installer_page.setLayout(body)
+        outer.addWidget(installer_page, 1)
 
         # barra lateral
         side = QFrame()
-        side.setFixedWidth(280)
+        side.setFixedWidth(260)
         side.setObjectName("side")
         side.setStyleSheet(f"QFrame#side {{ background: {style.SIDEBAR}; }}")
         sl = QVBoxLayout(side)
         sl.setContentsMargins(0, 0, 0, 0)
         sl.setSpacing(0)
+        brand = QFrame()
+        brand.setObjectName("brandHeader")
+        brand.setStyleSheet(
+            f"QFrame#brandHeader {{ background: {style.SIDEBAR}; border-bottom: 1px solid #242529; }}"
+        )
+        brand_layout = QVBoxLayout(brand)
+        brand_layout.setContentsMargins(18, 16, 18, 13)
+        brand_layout.setSpacing(8)
+        brand_row = QHBoxLayout()
+        brand_row.setSpacing(10)
+        brand_logo = QLabel()
+        brand_logo.setObjectName("phantasieBrand")
+        brand_logo.setAccessibleName("Phantasie Translate")
+        brand_logo.setToolTip("Phantasie Translate")
+        brand_logo.setFixedSize(48, 48)
+        phantasie_logo = style.load_pixmap(paths.resource("img/icon-app/Phantasie.png"))
+        if phantasie_logo:
+            brand_logo.setPixmap(phantasie_logo.scaled(48, 48, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        else:
+            brand_logo.setText("PH")
+            brand_logo.setStyleSheet(f"color: {style.ACCENT}; font-size: 16px; font-weight: 800;")
+        brand_wordmark = QLabel("PHANTASIE")
+        brand_wordmark.setStyleSheet(f"color: {style.ACCENT}; font-size: 18px; font-weight: 800;")
+        brand_row.addWidget(brand_logo)
+        brand_row.addWidget(brand_wordmark, 1)
+        brand_layout.addLayout(brand_row)
+        catalog_label = QLabel("CATÁLOGO DE TRADUÇÕES")
+        catalog_label.setStyleSheet(f"color: {style.MUTED}; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        brand_layout.addWidget(catalog_label)
+        sl.addWidget(brand)
+
         self.list = QListWidget()
         self.list.setItemDelegate(GameDelegate(self.list))
         self.list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.list.setMouseTracking(True)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setSpacing(3)
+        self.list.setStyleSheet(f"QListWidget {{ padding: 8px 5px; background: {style.SIDEBAR}; }}")
         self.list.currentRowChanged.connect(self._on_row)
         sl.addWidget(self.list, 1)
-        foot = QHBoxLayout()
-        foot.setContentsMargins(12, 8, 12, 10)
-        self.btn_all = QPushButton("⬆  Atualizar tudo")
+        footer = QFrame()
+        footer.setObjectName("sidebarFooter")
+        footer.setStyleSheet("QFrame#sidebarFooter { border-top: 1px solid #242529; }")
+        foot = QVBoxLayout(footer)
+        foot.setContentsMargins(12, 10, 12, 12)
+        foot.setSpacing(8)
+        identity = QHBoxLayout()
+        self.footer_avatar = QLabel()
+        self.footer_avatar.setFixedSize(34, 34)
+        self.footer_avatar.setAccessibleName("Logo Phantasie")
+        footer_logo = style.load_pixmap(paths.resource("img/icon-app/Phantasie.png"))
+        if footer_logo:
+            self.footer_avatar.setPixmap(footer_logo.scaled(34, 34, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        else:
+            self.footer_avatar.setText("PH")
+            self.footer_avatar.setStyleSheet(f"color: {style.ACCENT}; font-weight: 700;")
+        self.footer_identity = QLabel(f"Phantasie Translate • v{__version__}")
+        self.footer_identity.setAccessibleName(f"Phantasie Translate versão {__version__}")
+        self.footer_identity.setWordWrap(True)
+        self.footer_identity.setStyleSheet(f"color: {style.MUTED}; font-size: 10px; font-weight: 600;")
+        identity.addWidget(self.footer_avatar)
+        identity.addWidget(self.footer_identity, 1)
+        foot.addLayout(identity)
+        self.btn_all = QPushButton("Atualizar tudo")
         style.style_button(self.btn_all, "orange")
         self.btn_all.clicked.connect(self._update_all)
         self.btn_all.hide()
-        self.btn_cfg = QPushButton("⚙")
-        self.btn_cfg.setFixedSize(36, 36)
-        self.btn_cfg.setToolTip("Configurações")
+        self.btn_cfg = QPushButton("Configurações")
+        self.btn_cfg.setMinimumHeight(38)
+        self.btn_cfg.setAccessibleName("Abrir configurações")
+        self.btn_cfg.setToolTip("Abrir configurações")
         self.btn_cfg.clicked.connect(self._open_settings)
-        foot.addWidget(self.btn_all, 1)
-        foot.addStretch(0)
+        foot.addWidget(self.btn_all)
         foot.addWidget(self.btn_cfg)
-        sl.addLayout(foot)
+        sl.addWidget(footer)
         body.addWidget(side)
 
         # área principal
         right = QWidget()
         right.setObjectName("rightPane")
-        right.setStyleSheet("QWidget#rightPane { background: #1b2838; }")
+        right.setStyleSheet(f"QWidget#rightPane {{ background: {style.BG}; }}")
         rl = QVBoxLayout(right)
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(0)
         self.banner = BannerWidget()
+        self.banner.setFixedHeight(260)
         rl.addWidget(self.banner)
         self._build_banner_panels()
 
@@ -528,17 +593,17 @@ class MainWindow(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         inner = QWidget()
         inner.setObjectName("innerPane")
-        inner.setStyleSheet("QWidget#innerPane { background: #1b2838; }")
+        inner.setStyleSheet(f"QWidget#innerPane {{ background: {style.BG}; }}")
         il = QVBoxLayout(inner)
-        il.setContentsMargins(40, 25, 40, 30)
-        il.setSpacing(14)
+        il.setContentsMargins(34, 24, 34, 30)
+        il.setSpacing(16)
         self.header_logos = QHBoxLayout()
         self.header_logos.setSpacing(18)
         self.header_logos.setAlignment(Qt.AlignLeft)
         il.addLayout(self.header_logos)
         self.lbl_title = QLabel()
         self.lbl_title.setWordWrap(True)
-        self.lbl_title.setStyleSheet("font-size: 24px; font-weight: 700;")
+        self.lbl_title.setStyleSheet(f"font-size: 25px; font-weight: 700; color: {style.TEXT};")
         il.addWidget(self.lbl_title)
         self.drawer = VersionDrawer()
         self.drawer.selected.connect(self._on_pick_version)
@@ -559,15 +624,15 @@ class MainWindow(QWidget):
         self.gallery_frame.setObjectName("projectGallery")
         self.gallery_frame.setStyleSheet(
             f"QFrame#projectGallery {{ background: {style.PANEL}; "
-            "border: 1px solid #252a34; border-radius: 6px; }"
+            "border: 1px solid #303136; border-radius: 8px; }"
         )
         gallery_layout = QVBoxLayout(self.gallery_frame)
-        gallery_layout.setContentsMargins(14, 12, 14, 12)
-        gallery_layout.setSpacing(8)
+        gallery_layout.setContentsMargins(16, 14, 16, 14)
+        gallery_layout.setSpacing(10)
 
         self.gallery_title = QLabel("IMAGENS DA TRADUÇÃO")
         self.gallery_title.setStyleSheet(
-            "color: #8c95a5; font-size: 12px; font-weight: 700;"
+            f"color: {style.MUTED}; font-size: 11px; font-weight: 700; letter-spacing: 1px;"
         )
         gallery_layout.addWidget(self.gallery_title)
 
@@ -576,8 +641,8 @@ class MainWindow(QWidget):
         self.gallery_content = QWidget()
         self.gallery_grid = QGridLayout(self.gallery_content)
         self.gallery_grid.setContentsMargins(2, 2, 2, 2)
-        self.gallery_grid.setHorizontalSpacing(14)
-        self.gallery_grid.setVerticalSpacing(14)
+        self.gallery_grid.setHorizontalSpacing(12)
+        self.gallery_grid.setVerticalSpacing(12)
         self.gallery_grid.setColumnStretch(0, 1)
         self.gallery_grid.setColumnStretch(1, 1)
         gallery_layout.addWidget(self.gallery_content)
@@ -609,7 +674,7 @@ class MainWindow(QWidget):
     # -- construção --------------------------------------------------------- #
     def _build_banner_panels(self) -> None:
         b = self.banner
-        b.tag.setStyleSheet("background: #e74c3c; color: white; font-size: 12px; font-weight: 700; border-radius: 12px; padding: 5px 12px;")
+        b.tag.setStyleSheet(f"background: {style.RED}; color: white; font-size: 12px; font-weight: 700; border-radius: 12px; padding: 5px 12px;")
 
         outer = QVBoxLayout(b.actions)  # botões em cima, versão da tradução (pequena) embaixo
         outer.setContentsMargins(0, 0, 0, 0)
@@ -628,27 +693,30 @@ class MainWindow(QWidget):
         self.btn_remove.setFixedHeight(45)
         style.style_button(self.btn_remove, "danger")
         self.btn_remove.clicked.connect(self._on_uninstall)
-        self.btn_redo = QPushButton("↻")
-        self.btn_redo.setFixedSize(45, 45)
+        self.btn_redo = QPushButton("Reparar")
+        self.btn_redo.setFixedSize(86, 45)
+        self.btn_redo.setAccessibleName("Reinstalar tradução")
         self.btn_redo.setToolTip("Reinstalar (repara a tradução)")
         self.btn_redo.clicked.connect(self._on_reinstall)
         for w in (self.btn_main, self.btn_remove, self.btn_redo):
             al.addWidget(w)
 
         b.download.setObjectName("dlpanel")
-        b.download.setStyleSheet("QFrame#dlpanel { background: rgba(11,18,26,0.85); border-radius: 6px; }")
+        b.download.setStyleSheet("QFrame#dlpanel { background: rgba(10,10,11,0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; }")
         dl = QVBoxLayout(b.download)
         dl.setContentsMargins(12, 12, 12, 12)
         row = QHBoxLayout()
         self.bar = QProgressBar()
         self.bar.setFixedWidth(220)
         self.bar.setTextVisible(False)
-        self.btn_pause = QPushButton("⏸")
-        self.btn_pause.setFixedSize(28, 28)
+        self.btn_pause = QPushButton("II")
+        self.btn_pause.setFixedSize(36, 28)
+        self.btn_pause.setAccessibleName("Pausar download")
         self.btn_pause.setStyleSheet("padding: 0;")
         self.btn_pause.clicked.connect(self._on_pause)
-        self.btn_cancel = QPushButton("✕")
-        self.btn_cancel.setFixedSize(28, 28)
+        self.btn_cancel = QPushButton("X")
+        self.btn_cancel.setFixedSize(36, 28)
+        self.btn_cancel.setAccessibleName("Cancelar download")
         self.btn_cancel.setStyleSheet(f"padding: 0; background: {style.RED};")
         self.btn_cancel.clicked.connect(self._on_cancel)
         row.addWidget(self.bar)
@@ -662,7 +730,7 @@ class MainWindow(QWidget):
         b.download.hide()
 
         b.progress.setObjectName("prpanel")
-        b.progress.setStyleSheet("QFrame#prpanel { background: rgba(11,18,26,0.85); border-radius: 6px; }")
+        b.progress.setStyleSheet("QFrame#prpanel { background: rgba(10,10,11,0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; }")
         b.progress.setFixedWidth(170)
         pl = QVBoxLayout(b.progress)
         pl.setContentsMargins(12, 12, 12, 12)
@@ -679,21 +747,21 @@ class MainWindow(QWidget):
             pl.addLayout(head)
             track = QFrame()
             track.setFixedHeight(5)
-            track.setStyleSheet("QFrame { background: #1c212b; border-radius: 2px; }")
+            track.setStyleSheet("QFrame { background: #292a2e; border-radius: 2px; }")
             bar.setParent(track)
             bar.setFixedHeight(5)
-            bar.setStyleSheet("QFrame { background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #8c52ff, stop:1 #00bbf9); border-radius: 2px; }")
+            bar.setStyleSheet(f"QFrame {{ background: {style.ACCENT}; border-radius: 2px; }}")
             pl.addWidget(track)
             pl.addSpacing(6)
 
     def _build_credits(self) -> QFrame:
         f = QFrame()
-        f.setStyleSheet(f"QFrame#cr {{ background: {style.PANEL}; border: 1px solid #252a34; border-radius: 6px; }}")
+        f.setStyleSheet(f"QFrame#cr {{ background: {style.PANEL}; border: 1px solid #303136; border-radius: 8px; }}")
         f.setObjectName("cr")
         lay = QVBoxLayout(f)
         lay.setContentsMargins(16, 16, 16, 16)
         h = QLabel("CRÉDITOS DA TRADUÇÃO")
-        h.setStyleSheet("color: #8c95a5; font-size: 12px; font-weight: 700;")
+        h.setStyleSheet(f"color: {style.MUTED}; font-size: 11px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(h)
         grid = QGridLayout()
         grid.setHorizontalSpacing(24)
@@ -775,7 +843,7 @@ class MainWindow(QWidget):
                     badge = "installed"
             self.list.item(i).setData(ROLE_BADGE, badge)
         self.btn_all.setVisible(n_upd > 0)
-        self.btn_all.setText(f"⬆  Atualizar tudo ({n_upd})")
+        self.btn_all.setText(f"Atualizar tudo ({n_upd})")
         self.list.viewport().update()
 
     # -- seleção ------------------------------------------------------------- #
@@ -883,18 +951,20 @@ class MainWindow(QWidget):
                         continue
 
                 button = QPushButton()
-                button.setMinimumSize(360, 203)
+                button.setMinimumSize(220, 140)
                 button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
                 button.setMaximumHeight(225)
                 button.setCursor(Qt.PointingHandCursor)
-                button.setFocusPolicy(Qt.NoFocus)
                 button.setIcon(QIcon(pixmap))
                 button.setIconSize(QSize(344, 193))
                 button.setToolTip(f"Imagem {index} — clique para ampliar")
+                button.setAccessibleName(f"Ampliar imagem {index} da tradução de {game.name}")
+                button.setAccessibleDescription("Abre uma prévia da imagem do projeto.")
                 button.setStyleSheet(
-                    "QPushButton { background: #202936; border: 1px solid #343d4b; "
-                    "border-radius: 5px; padding: 4px; } "
-                    f"QPushButton:hover {{ border: 1px solid {style.CYAN}; }}"
+                    "QPushButton { background: #202125; border: 1px solid #35363b; "
+                    "border-radius: 8px; padding: 4px; } "
+                    f"QPushButton:hover {{ background: #292a2f; border: 1px solid {style.ACCENT}; }}"
+                    f"QPushButton:focus {{ border: 2px solid {style.ACCENT}; }}"
                 )
                 button.clicked.connect(
                     lambda checked=False, image=pixmap: self._show_gallery_image(image)
@@ -906,6 +976,7 @@ class MainWindow(QWidget):
                 shown += 1
 
             if shown:
+                self._resize_gallery_images()
                 self.gallery_status.setText(
                     f"{shown} imagem(ns) traduzida(s) · clique em uma para ampliar"
                 )
@@ -937,6 +1008,22 @@ class MainWindow(QWidget):
         )
         layout.addWidget(preview)
         dialog.exec()
+
+    def _resize_gallery_images(self) -> None:
+        if not self._gallery_buttons:
+            return
+        column_width = max(220, (self.gallery_content.width() - self.gallery_grid.horizontalSpacing()) // 2)
+        image_width = max(200, min(344, column_width - 18))
+        image_size = QSize(image_width, round(image_width * 9 / 16))
+        for button in self._gallery_buttons:
+            button.setIconSize(image_size)
+            button.setMinimumHeight(image_size.height() + 16)
+            button.setMaximumHeight(image_size.height() + 24)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if hasattr(self, "gallery_content"):
+            self._resize_gallery_images()
 
     def _show_game(self, g: Game) -> None:
         self._current_game = g
@@ -1134,7 +1221,7 @@ class MainWindow(QWidget):
         self.bar.setRange(0, 100)
         self.bar.setValue(0)
         self.btn_pause.show()
-        self.btn_pause.setText("⏸")
+        self.btn_pause.setText("II")
         self.btn_cancel.show()
 
         def reusable(url, sha, size, zp: Path) -> bool:
@@ -1217,10 +1304,12 @@ class MainWindow(QWidget):
         if self._downloader:
             if self._downloader.paused:
                 self._downloader.resume()
-                self.btn_pause.setText("⏸")
+                self.btn_pause.setText("II")
+                self.btn_pause.setAccessibleName("Pausar download")
             else:
                 self._downloader.pause()
-                self.btn_pause.setText("▶")
+                self.btn_pause.setText(">")
+                self.btn_pause.setAccessibleName("Continuar download")
 
     def _on_cancel(self) -> None:
         if self._downloader:
@@ -1257,7 +1346,7 @@ class MainWindow(QWidget):
             return
         s["shortcut_offered"] = True
         state.save_settings(s)
-        if QMessageBox.question(self, "Atalho", "Criar um atalho do Starlight Translate no menu e na área de trabalho,\npara abrir mais fácil da próxima vez?") == QMessageBox.Yes:
+        if QMessageBox.question(self, "Atalho", "Criar um atalho do Phantasie Translate no menu e na área de trabalho,\npara abrir mais fácil da próxima vez?") == QMessageBox.Yes:
             made = shortcut.create()
             if not made:
                 QMessageBox.information(self, "Atalho", "Não consegui criar o atalho, mas você pode continuar usando o arquivo baixado normalmente.")
@@ -1275,7 +1364,7 @@ class MainWindow(QWidget):
         ups = pending_updates(self.catalog)
         if not ups:
             return
-        lines = "\n".join(f"• {g.name}  →  {v.label} (v{v.version})" for g, v in ups)
+        lines = "\n".join(f"- {g.name}: {v.label} (v{v.version})" for g, v in ups)
         box = QMessageBox(self)
         box.setWindowTitle("Atualizações disponíveis")
         box.setText(f"Há {len(ups)} tradução(ões) com versão nova:\n\n{lines}")

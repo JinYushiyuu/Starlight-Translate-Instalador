@@ -11,8 +11,18 @@ from PySide6.QtWidgets import (
     QMessageBox, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, app_config, paths, state
-from . import style
+try:
+    from .. import __version__, app_config, paths, state
+    from . import style
+except ImportError:
+    import sys
+
+    _package_root = str(Path(__file__).resolve().parents[2])
+    if _package_root not in sys.path:
+        sys.path.insert(0, _package_root)
+
+    from starlight import __version__, app_config, paths, state
+    from starlight.ui import style
 
 
 class SettingsDialog(QDialog):

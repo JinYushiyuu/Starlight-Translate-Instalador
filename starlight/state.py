@@ -39,19 +39,24 @@ DEFAULT_SETTINGS = {
     "saturation": 100,
     "contrast": 100,
     "reduce_motion": False,
-    "theme_volume": 35,
-    "theme_fade_in_seconds": 2,
-    "theme_fade_out_seconds": 2,
-    "theme_duration_seconds": 0,
-    "theme_play_when_unfocused": False,
-    "muted_theme_ids": [],
 }
+
+_REMOVED_THEME_AUDIO_SETTINGS = (
+    "theme_volume",
+    "theme_fade_in_seconds",
+    "theme_fade_out_seconds",
+    "theme_duration_seconds",
+    "theme_play_when_unfocused",
+    "muted_theme_ids",
+)
 
 
 def load_settings() -> dict:
     with _lock:
         d = dict(DEFAULT_SETTINGS)
         d.update(_read("settings.json", {}))
+        for key in _REMOVED_THEME_AUDIO_SETTINGS:
+            d.pop(key, None)
         if d.get("theme") in ("classic_starlight", "device"):
             d["theme"] = "phantasie"
         return d

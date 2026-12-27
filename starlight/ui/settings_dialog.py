@@ -204,7 +204,7 @@ class SettingsDialog(QDialog):
         heading.setStyleSheet("font-size: 20px; font-weight: 700;")
         root.addWidget(heading)
         description = QLabel(
-            "Ajustes de leitura, contraste, movimento e temas sonoros são salvos neste dispositivo."
+            "Ajustes de leitura, contraste e movimento são salvos neste dispositivo."
         )
         description.setWordWrap(True)
         description.setStyleSheet(f"color: {style.MUTED};")
@@ -239,59 +239,12 @@ class SettingsDialog(QDialog):
         self.reduce_motion.setChecked(bool(settings.get("reduce_motion", False)))
         root.addWidget(self.reduce_motion)
 
-        self.theme_volume, self.theme_volume_value = self._accessibility_slider(
-            root, "Volume dos temas", 0, 100,
-            style._setting_int(settings, "theme_volume", 35, 0, 100),
-        )
-        self.theme_fade_in, self.theme_fade_in_value = self._accessibility_slider(
-            root, "Fade in", 0, 10,
-            style._setting_int(settings, "theme_fade_in_seconds", 2, 0, 10),
-            suffix=" s",
-        )
-        self.theme_fade_out, self.theme_fade_out_value = self._accessibility_slider(
-            root, "Fade out", 0, 10,
-            style._setting_int(settings, "theme_fade_out_seconds", 2, 0, 10),
-            suffix=" s",
-        )
-        duration_row = QHBoxLayout()
-        duration_label = QLabel("Duração do tema")
-        self.theme_duration = QComboBox()
-        for label, seconds in (
-            ("Tema completo", 0),
-            ("15 segundos", 15),
-            ("30 segundos", 30),
-            ("1 minuto", 60),
-            ("2 minutos", 120),
-            ("5 minutos", 300),
-        ):
-            self.theme_duration.addItem(label, seconds)
-        self.theme_duration.setAccessibleName("Duração do tema")
-        duration_index = self.theme_duration.findData(
-            style._setting_int(settings, "theme_duration_seconds", 0, 0, 300)
-        )
-        self.theme_duration.setCurrentIndex(
-            duration_index if duration_index >= 0 else self.theme_duration.findData(0)
-        )
-        duration_row.addWidget(duration_label)
-        duration_row.addWidget(self.theme_duration, 1)
-        root.addLayout(duration_row)
-
-        self.theme_play_unfocused = QCheckBox(
-            "Continuar tocando quando o instalador não estiver em foco"
-        )
-        self.theme_play_unfocused.setChecked(bool(settings.get("theme_play_when_unfocused", False)))
-        root.addWidget(self.theme_play_unfocused)
         root.addStretch(1)
 
         self.density_combo.currentIndexChanged.connect(self._save_preferences)
         self.saturation.valueChanged.connect(self._save_preferences)
         self.contrast.valueChanged.connect(self._save_preferences)
         self.reduce_motion.toggled.connect(self._save_preferences)
-        self.theme_volume.valueChanged.connect(self._save_preferences)
-        self.theme_fade_in.valueChanged.connect(self._save_preferences)
-        self.theme_fade_out.valueChanged.connect(self._save_preferences)
-        self.theme_duration.currentIndexChanged.connect(self._save_preferences)
-        self.theme_play_unfocused.toggled.connect(self._save_preferences)
         return page
 
     @staticmethod
@@ -322,11 +275,6 @@ class SettingsDialog(QDialog):
             "saturation": self.saturation.value(),
             "contrast": self.contrast.value(),
             "reduce_motion": self.reduce_motion.isChecked(),
-            "theme_volume": self.theme_volume.value(),
-            "theme_fade_in_seconds": self.theme_fade_in.value(),
-            "theme_fade_out_seconds": self.theme_fade_out.value(),
-            "theme_duration_seconds": self.theme_duration.currentData(),
-            "theme_play_when_unfocused": self.theme_play_unfocused.isChecked(),
         })
         style.apply_settings(settings, QApplication.instance())
         try:
@@ -415,11 +363,6 @@ class SettingsDialog(QDialog):
             "saturation": self.saturation.value(),
             "contrast": self.contrast.value(),
             "reduce_motion": self.reduce_motion.isChecked(),
-            "theme_volume": self.theme_volume.value(),
-            "theme_fade_in_seconds": self.theme_fade_in.value(),
-            "theme_fade_out_seconds": self.theme_fade_out.value(),
-            "theme_duration_seconds": self.theme_duration.currentData(),
-            "theme_play_when_unfocused": self.theme_play_unfocused.isChecked(),
         })
         try:
             state.save_settings(settings)

@@ -57,12 +57,6 @@ def test_accessibility_preferences_apply_immediately_and_persist(tmp_path, monke
     dialog.saturation.setValue(140)
     dialog.contrast.setValue(120)
     dialog.reduce_motion.setChecked(True)
-    dialog.theme_volume.setValue(65)
-    dialog.theme_fade_in.setValue(3)
-    dialog.theme_fade_out.setValue(4)
-    dialog.theme_duration.setCurrentIndex(dialog.theme_duration.findData(30))
-    dialog.theme_play_unfocused.setChecked(True)
-
     saved = state.load_settings()
     assert saved["theme"] == "phantasie"
     assert saved["text_scale"] == 125
@@ -71,11 +65,6 @@ def test_accessibility_preferences_apply_immediately_and_persist(tmp_path, monke
     assert saved["saturation"] == 140
     assert saved["contrast"] == 120
     assert saved["reduce_motion"] is True
-    assert saved["theme_volume"] == 65
-    assert saved["theme_fade_in_seconds"] == 3
-    assert saved["theme_fade_out_seconds"] == 4
-    assert saved["theme_duration_seconds"] == 30
-    assert saved["theme_play_when_unfocused"] is True
     assert saved["download_dir"] == str(tmp_path / "keep-this")
     assert saved["check_installer_updates"] is False
     assert app.property("reduceMotion") is True
@@ -119,6 +108,41 @@ def test_invalid_accessibility_values_fall_back_without_breaking_settings(tmp_pa
     assert dialog.contrast.value() == 150
     assert "#ffff00" in app.styleSheet()
     dialog.close()
+
+
+def test_removed_theme_music_settings_are_ignored_and_not_resaved(tmp_path, monkeypatch):
+    monkeypatch.setenv("STARLIGHT_CONFIG_DIR", str(tmp_path))
+    state.save_settings({
+        "theme_volume": 60,
+        "theme_fade_in_seconds": 3,
+        "theme_fade_out_seconds": 4,
+        "theme_duration_seconds": 30,
+        "theme_play_when_unfocused": True,
+        "muted_theme_ids": ["persona-5-royal"],
+        "download_dir": str(tmp_path / "downloads"),
+    })
+
+    settings = state.load_settings()
+
+    assert all(key not in settings for key in (
+        "theme_volume",
+        "theme_fade_in_seconds",
+        "theme_fade_out_seconds",
+        "theme_duration_seconds",
+        "theme_play_when_unfocused",
+        "muted_theme_ids",
+    ))
+    assert settings["download_dir"] == str(tmp_path / "downloads")
+    state.save_settings(settings)
+    saved = state.load_settings()
+    assert all(key not in saved for key in (
+        "theme_volume",
+        "theme_fade_in_seconds",
+        "theme_fade_out_seconds",
+        "theme_duration_seconds",
+        "theme_play_when_unfocused",
+        "muted_theme_ids",
+    ))
 
 
 @pytest.mark.parametrize("removed_theme", ["classic_starlight", "device"])

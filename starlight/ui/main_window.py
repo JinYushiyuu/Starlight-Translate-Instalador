@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QRect, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QScrollArea, QSizePolicy, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, app_config, catalog, installer, paths, selfupdate, shortcut, state, theme_audio
+from .. import __version__, app_config, catalog, installer, paths, selfupdate, shortcut, state
 from ..catalog import Catalog, Game, Option, Version
 from ..download import Downloader, DownloadCancelled, DownloadError, file_sha256
 from .. import project_gallery
@@ -464,9 +464,6 @@ class MainWindow(QWidget):
         self._current_game: Optional[Game] = None
         self._current_version_id = ""
         self._chosen: dict[str, dict] = {}  # escolhas do usuário nesta sessão, por jogo/versão
-        self.theme_audio = theme_audio.ThemeAudioController(self)
-        self.theme_audio.update_settings(state.load_settings())
-
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
@@ -603,20 +600,10 @@ class MainWindow(QWidget):
         self.header_logos.setSpacing(18)
         self.header_logos.setAlignment(Qt.AlignLeft)
         il.addLayout(self.header_logos)
-        title_row = QHBoxLayout()
         self.lbl_title = QLabel()
         self.lbl_title.setWordWrap(True)
         self.lbl_title.setStyleSheet(f"font-size: 25px; font-weight: 700; color: {style.TEXT};")
-        title_row.addWidget(self.lbl_title, 1)
-        self.btn_theme_sound = QPushButton()
-        self.btn_theme_sound.setFixedSize(42, 42)
-        self.btn_theme_sound.setCheckable(True)
-        self.btn_theme_sound.setAccessibleName("Ativar som do tema do projeto")
-        self.btn_theme_sound.setToolTip("Ativar ou silenciar o tema deste projeto")
-        self.btn_theme_sound.setIcon(self.style().standardIcon(QStyle.SP_MediaVolume))
-        self.btn_theme_sound.toggled.connect(self._on_theme_sound_toggled)
-        title_row.addWidget(self.btn_theme_sound, 0, Qt.AlignTop)
-        il.addLayout(title_row)
+        il.addWidget(self.lbl_title)
         self.drawer = VersionDrawer()
         self.drawer.selected.connect(self._on_pick_version)
         il.addWidget(self.drawer)
@@ -822,8 +809,6 @@ class MainWindow(QWidget):
         if cat.games:
             self.list.setCurrentRow(row)
             self._on_row(row)
-        else:
-            self.theme_audio.stop()
         self._fetch_remote_images()
 
     def _fetch_remote_images(self) -> None:
@@ -1047,7 +1032,6 @@ class MainWindow(QWidget):
             self._current_version_id = v.id
 
         self.lbl_title.setText(g.name)
-        self._select_project_theme(g)
         self.lbl_desc.setText(g.description)
         self._load_project_gallery(g)
         self.banner.tag.setText(g.status_label)
@@ -1437,83 +1421,13 @@ class MainWindow(QWidget):
     def _open_settings(self) -> None:
         info = f"catálogo: {self.catalog.source}" + (f" ({self.catalog.updated})" if self.catalog.updated else "")
         SettingsDialog(self, info).exec()
-        self.theme_audio.update_settings(state.load_settings())
         self._refresh_buttons()
-
-    def _select_project_theme(self, game: Game) -> None:
-        source = game.theme_music
-        settings = state.load_settings()
-        muted = settings.get("muted_theme_ids", [])
-        muted_ids = {
-            value for value in muted if isinstance(value, str)
-        } if isinstance(muted, list) else set()
-        is_muted = game.id in muted_ids
-
-        self.btn_theme_sound.blockSignals(True)
-        self.btn_theme_sound.setEnabled(bool(source))
-        self.btn_theme_sound.setChecked(bool(source) and not is_muted)
-        self.btn_theme_sound.setIcon(self.style().standardIcon(
-            QStyle.SP_MediaVolumeMuted if is_muted or not source else QStyle.SP_MediaVolume
-        ))
-        self.btn_theme_sound.setAccessibleName(
-            f"{'Silenciar' if not is_muted else 'Ativar'} tema de {game.name}"
-            if source else f"Tema de {game.name} não configurado"
-        )
-        self.btn_theme_sound.setToolTip(
-            f"{'Silenciar' if not is_muted else 'Ativar'} o tema de {game.name}"
-            if source else "Defina theme_music no projeto em catalog/manifest.json"
-        )
-        self.btn_theme_sound.blockSignals(False)
-
-        self.theme_audio.update_settings(settings)
-        if source:
-            self.theme_audio.select_theme(game.id, source, is_muted)
-        else:
-            self.theme_audio.stop()
-
-    def _on_theme_sound_toggled(self, enabled: bool) -> None:
-        game = self._current_game
-        source = game.theme_music if game else ""
-        if not game or not source:
-            return
-        settings = state.load_settings()
-        saved_muted = settings.get("muted_theme_ids", [])
-        muted_ids = {
-            value for value in saved_muted if isinstance(value, str)
-        } if isinstance(saved_muted, list) else set()
-        if enabled:
-            muted_ids.discard(game.id)
-        else:
-            muted_ids.add(game.id)
-        settings["muted_theme_ids"] = sorted(muted_ids)
-        try:
-            state.save_settings(settings)
-        except OSError as exc:
-            self.btn_theme_sound.blockSignals(True)
-            self.btn_theme_sound.setChecked(not enabled)
-            self.btn_theme_sound.blockSignals(False)
-            QMessageBox.warning(self, "Tema do projeto", f"Não foi possível salvar a preferência de som:\n{exc}")
-            return
-
-        self.theme_audio.update_settings(settings)
-        if enabled:
-            self.theme_audio.select_theme(game.id, source)
-        else:
-            self.theme_audio.set_muted(True)
 
     def showEvent(self, e):
         super().showEvent(e)
         QTimer.singleShot(0, self.banner.relayout)
 
-    def changeEvent(self, e):
-        super().changeEvent(e)
-        if e.type() == QEvent.WindowActivate:
-            self.theme_audio.set_window_focused(True)
-        elif e.type() == QEvent.WindowDeactivate:
-            self.theme_audio.set_window_focused(False)
-
     def closeEvent(self, e):
         if self._busy and self._downloader:
             self._downloader.cancel()
-        self.theme_audio.stop()
         super().closeEvent(e)

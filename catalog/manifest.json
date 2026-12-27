@@ -582,7 +582,7 @@
     },
     {
       "id": "persona-5-royal",
-      "theme_music": "",
+      "theme_music": "gamethemes/lifewillchange.mp3",
       "name": "Persona 5 Royal",
       "description": "Persona 5 Royal é a edição expandida de Persona 5: de dia você leva a vida de um estudante em Tóquio e, à noite, entra no Metaverso como um Ladrão Fantasma.",
       "icon": "img/icons/futaba.jpg",
@@ -651,7 +651,7 @@
     },
     {
       "id": "persona-4-golden",
-      "theme_music": "",
+      "theme_music": "gamethemes/timetomakehistory.mp3",
       "linux_launch": "WINEDLLOVERRIDES=\"dinput8=n,b\" %command%",
       "name": "Persona 4 Golden",
       "description": "Uma história de amadurecimento que coloca o protagonista e seus amigos em uma jornada iniciada por uma série de assassinatos em série.",

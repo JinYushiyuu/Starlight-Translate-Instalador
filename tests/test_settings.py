@@ -161,21 +161,50 @@ def test_about_page_keeps_each_team_official_socials_separate(tmp_path, monkeypa
     monkeypatch.setenv("STARLIGHT_CONFIG_DIR", str(tmp_path))
     dialog = SettingsDialog()
     expected = {
+        ("Phantasie Translate", "Site Oficial"): "https://www.phantasietranslate.com.br/",
         ("Phantasie Translate", "Discord"): "https://discord.gg/AbMZt5HyFD",
         ("Phantasie Translate", "X"): "https://twitter.com/PhantasieT",
         ("Phantasie Translate", "Facebook"): "https://www.facebook.com/phantasietranslate",
         ("Phantasie Translate", "YouTube"): "https://www.youtube.com/@PhantasieTranslate",
+        ("Starlight Translate", "Site Oficial"): "https://starlight-translate.com.br/",
         ("Starlight Translate", "Discord"): "https://discord.gg/M82DH4sMqS",
         ("Starlight Translate", "X"): "https://x.com/Starlight_Tradu",
+        ("Saruê Fansubs", "X"): "https://x.com/saruefansubs",
+        ("Despair Raid", "Site Oficial"): "https://despairraid.wordpress.com/",
+        ("Despair Raid", "X"): "https://x.com/DanganBR",
+        ("Despair Raid", "Bluesky"): "https://bsky.app/profile/despairraid.bsky.social",
+        ("Despair Raid", "Discord"): "http://discord.gg/aNHbS9n",
+        ("Elite dos Quatro Traduções", "Site Oficial"): "https://e4t.com.br/",
+        ("Elite dos Quatro Traduções", "Discord"): "https://discord.gg/GRrQaWQ",
+        ("Elite dos Quatro Traduções", "YouTube"): "https://www.youtube.com/@ElitedosQuatroTradu%C3%A7%C3%B5es",
+        ("Elite dos Quatro Traduções", "Facebook"): "https://www.facebook.com/Elite4Traducoes",
+        ("Equipe Aletheia [SHCYZ]", "X"): "https://x.com/SHCYZtraducoes",
+        ("Equipe Atlantis", "X"): "https://x.com/AtlantisP3P",
+        ("Equipe Atlantis", "Bluesky"): "https://bsky.app/profile/equipeatlantis.bsky.social",
+        ("Equipe Revelations", "X"): "https://x.com/gusteen2",
+        ("Retro Jogos", "Site Oficial"): "https://www.retro-jogos.com/",
+        ("Retro Jogos", "Discord"): "https://discord.com/invite/d46qkHFRyu",
+        ("Retro Jogos", "X"): "https://x.com/RetroJogosOFC",
+        ("Retro Jogos", "Facebook"): "https://www.facebook.com/RetroJogosOficial",
+        ("Retro Jogos", "YouTube"): "https://www.youtube.com/RetroJogos",
+        ("Retro Jogos", "Instagram"): "https://www.instagram.com/retrojogosofc/",
+        ("Retro Jogos", "Telegram"): "https://t.me/joinchat/BOVWXhCMCZXjlLiENhyCLw",
+        ("Lleogame", "Facebook"): "https://www.facebook.com/KHTZBR",
+        ("M.I.L. Traduções", "Site Oficial"): "https://www.miltraducoes.com/",
+        ("M.I.L. Traduções", "Discord"): "https://discord.com/invite/mUwjNTKCaC",
+        ("M.I.L. Traduções", "Facebook"): "https://www.facebook.com/groups/778670577168507/?ref=share",
     }
     assert set(dialog.social_buttons) == set(expected)
 
     opened = []
     monkeypatch.setattr(
         "starlight.ui.settings_dialog.QDesktopServices.openUrl",
-        lambda url: opened.append(url.toString()),
+        lambda url: opened.append(bytes(url.toEncoded()).decode("ascii")),
     )
     for key, button in dialog.social_buttons.items():
         button.click()
         assert opened[-1] == expected[key]
+        if key[1] in dialog.SOCIAL_ICON_FILES:
+            assert button.icon().isNull() is False
+            assert button.iconSize().width() >= 20
     dialog.close()

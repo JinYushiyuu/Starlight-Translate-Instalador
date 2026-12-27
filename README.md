@@ -37,6 +37,16 @@ Depois, execute o instalador com um duplo clique, se seu ambiente permitir, ou p
 
 ---
 
+## 👀 Visualizar mudanças no código (Windows)
+
+Para testar as mudanças feitas no código sem recompilar o `.exe`, abra o arquivo `Executar-Desenvolvimento.bat` na pasta do projeto. Na primeira vez, ele cria um ambiente Python local e instala as dependências; depois, abre a versão atual do código.
+
+Se quiser um atalho na área de trabalho, clique com o botão direito em `Executar-Desenvolvimento.bat`, escolha **Mostrar mais opções → Criar atalho** e mova o atalho para a área de trabalho.
+
+Esse modo serve para testar alterações durante o desenvolvimento. Para gerar o instalador `.exe` distribuível, use `Compilar-Windows.bat`.
+
+---
+
 ## 🎮 Como instalar uma tradução
 
 1. Abra o **Starlight Translate Instalador**.

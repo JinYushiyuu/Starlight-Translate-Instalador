@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QPixmap
+from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QFrame,
     QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton, QScrollArea,
@@ -26,16 +26,70 @@ except ImportError:
 
 
 class SettingsDialog(QDialog):
+    SOCIAL_ICON_FILES = {
+        "X": "twitter-x.svg",
+        "Discord": "discord.svg",
+        "Facebook": "facebook.svg",
+        "YouTube": "youtube.svg",
+        "Instagram": "instagram.svg",
+        "Telegram": "telegram.svg",
+        "Bluesky": "bluesky.svg",
+    }
+
     SOCIAL_LINK_GROUPS = (
         ("Phantasie Translate", (
+            ("Site Oficial", "https://www.phantasietranslate.com.br/"),
             ("Discord", "https://discord.gg/AbMZt5HyFD"),
             ("X", "https://twitter.com/PhantasieT"),
             ("Facebook", "https://www.facebook.com/phantasietranslate"),
             ("YouTube", "https://www.youtube.com/@PhantasieTranslate"),
         )),
         ("Starlight Translate", (
+            ("Site Oficial", "https://starlight-translate.com.br/"),
             ("Discord", "https://discord.gg/M82DH4sMqS"),
             ("X", "https://x.com/Starlight_Tradu"),
+        )),
+        ("Saruê Fansubs", (
+            ("X", "https://x.com/saruefansubs"),
+        )),
+        ("Despair Raid", (
+            ("Site Oficial", "https://despairraid.wordpress.com/"),
+            ("X", "https://x.com/DanganBR"),
+            ("Bluesky", "https://bsky.app/profile/despairraid.bsky.social"),
+            ("Discord", "http://discord.gg/aNHbS9n"),
+        )),
+        ("Elite dos Quatro Traduções", (
+            ("Site Oficial", "https://e4t.com.br/"),
+            ("Discord", "https://discord.gg/GRrQaWQ"),
+            ("YouTube", "https://www.youtube.com/@ElitedosQuatroTradu%C3%A7%C3%B5es"),
+            ("Facebook", "https://www.facebook.com/Elite4Traducoes"),
+        )),
+        ("Equipe Aletheia [SHCYZ]", (
+            ("X", "https://x.com/SHCYZtraducoes"),
+        )),
+        ("Equipe Atlantis", (
+            ("X", "https://x.com/AtlantisP3P"),
+            ("Bluesky", "https://bsky.app/profile/equipeatlantis.bsky.social"),
+        )),
+        ("Equipe Revelations", (
+            ("X", "https://x.com/gusteen2"),
+        )),
+        ("Retro Jogos", (
+            ("Site Oficial", "https://www.retro-jogos.com/"),
+            ("Discord", "https://discord.com/invite/d46qkHFRyu"),
+            ("X", "https://x.com/RetroJogosOFC"),
+            ("Facebook", "https://www.facebook.com/RetroJogosOficial"),
+            ("YouTube", "https://www.youtube.com/RetroJogos"),
+            ("Instagram", "https://www.instagram.com/retrojogosofc/"),
+            ("Telegram", "https://t.me/joinchat/BOVWXhCMCZXjlLiENhyCLw"),
+        )),
+        ("Lleogame", (
+            ("Facebook", "https://www.facebook.com/KHTZBR"),
+        )),
+        ("M.I.L. Traduções", (
+            ("Site Oficial", "https://www.miltraducoes.com/"),
+            ("Discord", "https://discord.com/invite/mUwjNTKCaC"),
+            ("Facebook", "https://www.facebook.com/groups/778670577168507/?ref=share"),
         )),
     )
 
@@ -325,7 +379,7 @@ class SettingsDialog(QDialog):
         heading = QLabel("Sobre")
         heading.setStyleSheet("font-size: 20px; font-weight: 700;")
         root.addWidget(heading)
-        description = QLabel("Acesse as redes oficiais de cada equipe.")
+        description = QLabel("Acesse as redes oficiais de cada equipe ou parceiros.")
         description.setWordWrap(True)
         description.setStyleSheet(f"color: {style.MUTED};")
         root.addWidget(description)
@@ -336,6 +390,15 @@ class SettingsDialog(QDialog):
             row = QHBoxLayout()
             for name, url in links:
                 button = QPushButton(name)
+                icon_file = self.SOCIAL_ICON_FILES.get(name)
+                icon_path = (
+                    paths.resource(f"img/social/{icon_file}")
+                    if icon_file
+                    else Path()
+                )
+                if icon_path.exists():
+                    button.setIcon(QIcon(str(icon_path)))
+                    button.setIconSize(button.iconSize().expandedTo(QPixmap(20, 20).size()))
                 button.setToolTip(f"Abrir {name} oficial de {group_name}")
                 button.setAccessibleName(f"Abrir {name} oficial de {group_name}")
                 button.clicked.connect(

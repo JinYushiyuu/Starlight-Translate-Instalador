@@ -1,4 +1,4 @@
-"""Consulta os projetos e as imagens traduzidas da Starlight Translate."""
+"""Consulta os projetos e as imagens traduzidas da Phantasie Translate."""
 
 import ast
 import json
@@ -8,6 +8,7 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 
+# O js/dados.js só existe no site da Starlight; o da Phantasie responde com HTML.
 SITE_BASE = "https://starlight-translate.com.br/"
 DATA_JS_URL = urljoin(SITE_BASE, "js/dados.js")
 TIMEOUT = 10

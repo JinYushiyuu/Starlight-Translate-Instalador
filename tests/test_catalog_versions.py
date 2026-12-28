@@ -12,6 +12,7 @@ from starlight import catalog, download, fsutil, selfupdate, state, steam
 # ------------------------------------------------------------------ catálogo
 def test_bundled_catalog_parses_and_p5r_has_options_but_one_version():
     c = catalog.load_bundled()
+    assert c.game("atelier-ryza-1").project_icon == "img/icon-projects/phantasie-catalog/atelier-ryza-1.webp"
     p5r = c.game("persona-5-royal")
     assert len(p5r.versions) == 1          # sem gaveta V1/V2/V3
     assert {o.id for o in p5r.options} == {"codenames", "pt_music"}
@@ -60,6 +61,17 @@ def test_individual_manifest_can_add_a_new_version():
 def test_catalog_rejects_newer_schema():
     with pytest.raises(ValueError):
         catalog.parse({"schema": 99, "games": []})
+
+
+def test_catalog_parses_collection_metadata():
+    cat = catalog.parse({"schema": 1, "games": [{
+        "id": "pokemon-omega-ruby",
+        "name": "Pokémon Omega Ruby",
+        "collection": {"id": "pokemon-xy", "name": "Pokémon XY"},
+    }]})
+
+    game = cat.game("pokemon-omega-ruby")
+    assert (game.collection_id, game.collection_name) == ("pokemon-xy", "Pokémon XY")
 
 
 def test_catalog_remote_cache_fallback(tmp_path):
@@ -189,6 +201,6 @@ def test_linux_shortcut_created(tmp_path, monkeypatch):
     monkeypatch.setattr(shortcut.Path, "home", staticmethod(lambda: tmp_path))
     monkeypatch.setattr(shortcut.paths, "executable_path", lambda: fake_exe)
     made = shortcut.create()
-    desktop = tmp_path / "data" / "applications" / "starlight-translate.desktop"
+    desktop = tmp_path / "data" / "applications" / "phantasie-translate.desktop"
     assert str(desktop) in made and f'Exec="{fake_exe}"' in desktop.read_text()
     assert os.access(fake_exe, os.X_OK)

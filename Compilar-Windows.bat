@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title Compilar Starlight Translate Instalador
+title Compilar Instalador Phantasie Translate
 cd /d "%~dp0"
 echo.
-echo === Compilando o Starlight Translate Instalador (Windows) ===
+echo === Compilando o Instalador Phantasie Translate (Windows) ===
 echo.
 where py >nul 2>nul
 if errorlevel 1 (
@@ -20,7 +20,7 @@ python -m pip install --upgrade pip >nul
 pip install -r requirements-dev.txt || goto erro
 pyinstaller --noconfirm starlight.spec || goto erro
 echo.
-echo PRONTO! O programa esta em:  %~dp0dist\Starlight-Translate-Instalador-windows-x64.exe
+echo PRONTO! O programa esta em:  %~dp0dist\Phantasie-Translate-Instalador-windows-x64.exe
 explorer "%~dp0dist"
 pause
 exit /b 0

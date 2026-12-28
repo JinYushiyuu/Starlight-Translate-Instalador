@@ -8,16 +8,16 @@ import threading
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QRect, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap
+from PySide6.QtCore import QRect, QRectF, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QActionGroup, QColor, QDesktopServices, QFont, QIcon, QLinearGradient, QMovie, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget,
-    QListWidgetItem, QMessageBox, QProgressBar, QProgressDialog, QPushButton,
+    QLineEdit, QListWidgetItem, QMenu, QMessageBox, QProgressBar, QProgressDialog, QPushButton,
     QScrollArea, QSizePolicy, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, app_config, catalog, installer, selfupdate, shortcut, state
+from .. import __version__, app_config, catalog, installer, paths, selfupdate, shortcut, state
 from ..catalog import Catalog, Game, Option, Version
 from ..download import Downloader, DownloadCancelled, DownloadError, file_sha256
 from .. import project_gallery
@@ -55,10 +55,10 @@ def compute_action(
         if rec_sig is None:  # registro antigo, sem opções
             rec_sig = sig if rec.get("version") == version.version else version.version
         if rec_sig == sig:
-            return "installed", "✓  INSTALADA"
+            return "installed", "INSTALADA"
         same_choices = catalog.normalize_options(opts, rec.get("options")) == chosen
         if rec.get("version") != version.version or same_choices:
-            kind, text = "update", f"ATUALIZAR  →  {version.version}"
+            kind, text = "update", f"ATUALIZAR  {version.version}"
         else:
             kind, text = "options", "APLICAR OPÇÕES"
     elif rec is not None:
@@ -115,7 +115,7 @@ def pending_updates(cat: Catalog) -> list[tuple[Game, Version]]:
 # Widgets
 # --------------------------------------------------------------------------- #
 class GameDelegate(QStyledItemDelegate):
-    H = 52
+    H = 56
 
     def sizeHint(self, option, index):
         return QSize(option.rect.width(), self.H)
@@ -127,22 +127,30 @@ class GameDelegate(QStyledItemDelegate):
         selected = bool(option.state & QStyle.State_Selected)
         hover = bool(option.state & QStyle.State_MouseOver)
         if selected or hover:
-            p.fillRect(r, QColor(style.CARD_HOVER if selected else style.CARD))
+            card = QRectF(r.left() + 5, r.top() + 3, r.width() - 10, r.height() - 6)
+            path = QPainterPath()
+            path.addRoundedRect(card, 7, 7)
+            p.fillPath(path, QColor(style.CARD_SELECTED if selected else style.CARD))
+            if selected:
+                p.fillRect(QRect(r.left() + 5, r.top() + 11, 3, r.height() - 22), QColor(style.ACCENT))
+            if option.state & QStyle.State_HasFocus:
+                p.setPen(QColor(style.ACCENT))
+                p.drawRoundedRect(card, 7, 7)
         icon = index.data(Qt.DecorationRole)
         if isinstance(icon, QIcon):
             icon.paint(p, QRect(r.left() + 14, r.top() + (r.height() - 32) // 2, 32, 32))
         badge = index.data(ROLE_BADGE) or ""
         right_pad = 44 if badge else 12
         text_rect = QRect(r.left() + 58, r.top(), r.width() - 58 - right_pad, r.height())
-        p.setPen(QColor("#ffffff" if (selected or hover) else style.MUTED))
+        p.setPen(QColor(style.TEXT if (selected or hover) else style.MUTED))
         f = QFont(option.font)
         f.setPointSizeF(9.5)
         p.setFont(f)
         p.drawText(text_rect, Qt.AlignVCenter | Qt.TextWordWrap, index.data(Qt.DisplayRole))
         if badge:
             color = {"update": style.ORANGE, "installed": style.GREEN}.get(badge, style.CARD_HOVER)
-            sym = {"update": "⬆", "installed": "✓"}.get(badge, "")
-            br = QRectF(r.right() - 34, r.top() + (r.height() - 22) / 2, 24, 22)
+            sym = {"update": "UPD", "installed": "OK"}.get(badge, "")
+            br = QRectF(r.right() - 38, r.top() + (r.height() - 22) / 2, 30, 22)
             path = QPainterPath()
             path.addRoundedRect(br, 6, 6)
             p.fillPath(path, QColor(color))
@@ -158,18 +166,51 @@ class BannerWidget(QWidget):
         super().__init__()
         self.setFixedHeight(280)
         self._pm: Optional[QPixmap] = None
+        self._movie: Optional[QMovie] = None
         self._offset = (0, 0)
+        self.project_icon = QLabel(self)
+        self.project_icon.setObjectName("bannerProjectIcon")
+        self.project_icon.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.project_icon.hide()
         self.tag = QLabel("", self)
         self.tag.setAlignment(Qt.AlignCenter)
         self.actions = QWidget(self)
         self.download = QFrame(self)
         self.progress = QFrame(self)
 
-    def set_banner(self, pm: Optional[QPixmap], offset=(0, 0)) -> None:
+    def set_banner(
+        self,
+        pm: Optional[QPixmap],
+        offset=(0, 0),
+        animation_path: Optional[Path] = None,
+    ) -> None:
+        if self._movie is not None:
+            self._movie.stop()
+            self._movie = None
         self._pm, self._offset = pm, offset
+        if animation_path is not None:
+            # Sem parent nem deleteLater(): o PySide libera o QMovie quando a referência
+            # some; com um deleteLater() pendente o Qt acessava o objeto já liberado (segfault).
+            movie = QMovie(str(animation_path))
+            if movie.isValid() and movie.frameCount() > 1:
+                movie.frameChanged.connect(lambda _frame: self.update())
+                self._movie = movie
+                movie.start()
         self.update()
 
+    def set_project_icon(self, pm: Optional[QPixmap]) -> None:
+        if pm is None or pm.isNull():
+            self.project_icon.clear()
+            self.project_icon.hide()
+            return
+        scaled = pm.scaled(330, 130, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        self.project_icon.setPixmap(scaled)
+        self.project_icon.setFixedSize(scaled.size())
+        self.project_icon.move(24, 18)
+        self.project_icon.show()
+
     def resizeEvent(self, e):
+        self.project_icon.move(24, 18)
         self.tag.adjustSize()
         self.tag.move(self.width() - self.tag.width() - 20, 20)
         self.actions.adjustSize()
@@ -185,17 +226,23 @@ class BannerWidget(QWidget):
 
     def paintEvent(self, e):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor("#0b121a"))
-        if self._pm is None:
+        p.fillRect(self.rect(), QColor(style.SIDEBAR))
+        pm = self._pm
+        if self._movie is not None:
+            frame = self._movie.currentPixmap()
+            if not frame.isNull():
+                pm = frame
+        if pm is None:
             p.setPen(QColor(255, 255, 255, 80))
             f = QFont(self.font())
             f.setPointSize(20)
             f.setBold(True)
             p.setFont(f)
-            p.drawText(self.rect(), Qt.AlignCenter, "STARLIGHT TRANSLATE")
+            p.setPen(QColor(style.ACCENT))
+            p.drawText(self.rect(), Qt.AlignCenter, "PHANTASIE TRANSLATE")
         else:
             p.setRenderHint(QPainter.SmoothPixmapTransform)
-            s = self._pm.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            s = pm.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
             ex, ey = s.width() - self.width(), s.height() - self.height()
             x = max(-ex, min(0, -ex / 2 + self._offset[0]))
             y = max(-ey, min(0, -ey / 2 + self._offset[1]))
@@ -203,8 +250,8 @@ class BannerWidget(QWidget):
             p.drawPixmap(int(x), int(y), s)
             p.setOpacity(1.0)
         g = QLinearGradient(0, self.height() * 0.45, 0, self.height())
-        g.setColorAt(0, QColor(11, 18, 26, 0))
-        g.setColorAt(1, QColor(11, 18, 26, 210))
+        g.setColorAt(0, QColor(10, 10, 11, 0))
+        g.setColorAt(1, QColor(10, 10, 11, 225))
         p.fillRect(self.rect(), g)
 
 
@@ -226,9 +273,8 @@ class VersionDrawer(QFrame):
         lay.setSpacing(8)
         self.head = QPushButton()
         self.head.setCursor(Qt.PointingHandCursor)
-        self.head.setFocusPolicy(Qt.NoFocus)
-        self.head.setStyleSheet("QPushButton { text-align: left; background: transparent; font-size: 13px; font-weight: 700; padding: 2px 0; }"
-                                "QPushButton:hover { background: transparent; color: #00bbf9; }")
+        self.head.setStyleSheet(f"QPushButton {{ text-align: left; background: transparent; border: none; font-size: 13px; font-weight: 700; padding: 2px 0; }}"
+                                f"QPushButton:hover {{ background: transparent; color: {style.ACCENT}; }}")
         self.head.clicked.connect(self._toggle)
         lay.addWidget(self.head)
         self.body = QWidget()
@@ -264,12 +310,11 @@ class VersionDrawer(QFrame):
             if game.download_blocked or not v.available:
                 tag = "em breve"
             elif rec and rec.get("version_id") == v.id:
-                tag = "✓ instalada" if rec.get("version") == v.version else "⬆ atualização"
+                tag = "Instalada" if rec.get("version") == v.version else "Atualização"
             b = QPushButton(f"{v.label}\n{tag or 'v' + v.version}")
             b.setCheckable(True)
             b.setMinimumSize(120, 58)
             b.setCursor(Qt.PointingHandCursor)
-            b.setFocusPolicy(Qt.NoFocus)
             b.clicked.connect(lambda _=False, vid=v.id: self.selected.emit(vid))
             self.row.addWidget(b)
             self._cards[v.id] = b
@@ -282,10 +327,11 @@ class VersionDrawer(QFrame):
             on = vid == current
             b.setChecked(on)
             installed = bool(rec and rec.get("version_id") == vid)
-            border = style.GREEN if installed else (style.CYAN if on else "transparent")
+            border = style.GREEN if installed and not on else (style.ACCENT if on else "transparent")
             b.setStyleSheet(
-                f"QPushButton {{ background: {style.CARD_HOVER if on else style.CARD}; border: 2px solid {border}; border-radius: 6px; font-size: 12px; }}"
+                f"QPushButton {{ background: {style.CARD_SELECTED if on else style.CARD}; border: 2px solid {border}; border-radius: 7px; font-size: 12px; }}"
                 f"QPushButton:hover {{ background: {style.CARD_HOVER}; }}"
+                f"QPushButton:focus {{ border: 2px solid {style.ACCENT}; }}"
             )
         v = next((x for x in self._versions if x.id == current), None)
         self.notes.setText(v.notes if v and v.notes else "")
@@ -293,8 +339,8 @@ class VersionDrawer(QFrame):
         self._refresh_head(v)
 
     def _refresh_head(self, v: Optional[Version]) -> None:
-        arrow = "▾" if self._open else "▸"
-        self.head.setText(f"Versão da tradução:  {v.label if v else '-'}   {arrow}")
+        state = "[-]" if self._open else "[+]"
+        self.head.setText(f"Versão da tradução:  {v.label if v else '-'}   {state}")
 
     def _toggle(self) -> None:
         self._open = not self._open
@@ -434,7 +480,7 @@ class LinuxBox(QFrame):
 
     def _copy(self) -> None:
         QApplication.clipboard().setText(self.command.text())
-        self.btn_copy.setText("COPIADO ✓")
+        self.btn_copy.setText("COPIADO")
 
 
 # --------------------------------------------------------------------------- #
@@ -443,8 +489,8 @@ class LinuxBox(QFrame):
 class MainWindow(QWidget):
     def __init__(self, cat: Catalog):
         super().__init__()
-        self.setWindowTitle(f"Starlight Launcher  •  v{__version__}")
-        self.setMinimumSize(1050, 740)
+        self.setWindowTitle(f"Phantasie Translate  •  v{__version__}")
+        self.setMinimumSize(900, 640)
         self.resize(1100, 760)
         self.catalog = cat
         self._busy = False
@@ -456,7 +502,7 @@ class MainWindow(QWidget):
         self._current_game: Optional[Game] = None
         self._current_version_id = ""
         self._chosen: dict[str, dict] = {}  # escolhas do usuário nesta sessão, por jogo/versão
-
+        self._collection_selection: dict[str, str] = {}
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
@@ -479,47 +525,135 @@ class MainWindow(QWidget):
 
         body = QHBoxLayout()
         body.setSpacing(0)
-        outer.addLayout(body, 1)
+        installer_page = QWidget()
+        installer_page.setLayout(body)
+        outer.addWidget(installer_page, 1)
 
         # barra lateral
         side = QFrame()
-        side.setFixedWidth(280)
+        side.setFixedWidth(260)
         side.setObjectName("side")
         side.setStyleSheet(f"QFrame#side {{ background: {style.SIDEBAR}; }}")
         sl = QVBoxLayout(side)
         sl.setContentsMargins(0, 0, 0, 0)
         sl.setSpacing(0)
+        brand = QFrame()
+        brand.setObjectName("brandHeader")
+        brand.setStyleSheet(
+            f"QFrame#brandHeader {{ background: {style.SIDEBAR}; border-bottom: 1px solid #242529; }}"
+        )
+        brand_layout = QVBoxLayout(brand)
+        brand_layout.setContentsMargins(18, 16, 18, 13)
+        brand_layout.setSpacing(8)
+        brand_row = QHBoxLayout()
+        brand_row.setSpacing(10)
+        brand_logo = QLabel()
+        brand_logo.setObjectName("phantasieBrand")
+        brand_logo.setAccessibleName("Phantasie Translate")
+        brand_logo.setToolTip("Phantasie Translate")
+        brand_logo.setFixedSize(220, 48)
+        phantasie_logo = style.load_pixmap(paths.resource("img/Phantasie-Translate/Logo4.png"))
+        if phantasie_logo:
+            brand_logo.setPixmap(phantasie_logo.scaled(220, 48, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        else:
+            brand_logo.setText("PHANTASIE")
+            brand_logo.setStyleSheet(f"color: {style.ACCENT}; font-size: 18px; font-weight: 800;")
+        brand_row.addWidget(brand_logo)
+        brand_layout.addLayout(brand_row)
+        catalog_label = QLabel("CATÁLOGO DE TRADUÇÕES")
+        catalog_label.setStyleSheet(f"color: {style.MUTED}; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
+        brand_layout.addWidget(catalog_label)
+        sl.addWidget(brand)
+
+        filter_row = QHBoxLayout()
+        filter_row.setContentsMargins(10, 8, 10, 4)
+        filter_row.setSpacing(6)
+        self.search_input = QLineEdit()
+        self.search_input.setPlaceholderText("Buscar tradução...")
+        self.search_input.setClearButtonEnabled(True)
+        self.search_input.setAccessibleName("Buscar tradução")
+        self.search_input.textChanged.connect(self._apply_catalog_filters)
+        filter_row.addWidget(self.search_input, 1)
+        self.filter_button = QPushButton("Filtrar")
+        self.filter_button.setAccessibleName("Ordenar catálogo")
+        self.filter_button.setToolTip("Filtrar e ordenar as traduções")
+        self.sort_menu = QMenu(self)
+        self.filter_button.setMenu(self.sort_menu)
+        self._catalog_sort = "default"
+        self._sort_actions = QActionGroup(self.sort_menu)
+        self._sort_actions.setExclusive(True)
+        for label, sort_key in (
+            ("Ordem do catálogo", "default"),
+            ("Nome: A-Z", "name-asc"),
+            ("Nome: Z-A", "name-desc"),
+            ("Download: menor primeiro", "size-asc"),
+            ("Download: maior primeiro", "size-desc"),
+        ):
+            action = self.sort_menu.addAction(label)
+            action.setCheckable(True)
+            action.setChecked(sort_key == self._catalog_sort)
+            self._sort_actions.addAction(action)
+            action.triggered.connect(
+                lambda _checked=False, value=sort_key: self._set_catalog_sort(value)
+            )
+        filter_row.addWidget(self.filter_button)
+        sl.addLayout(filter_row)
+
         self.list = QListWidget()
         self.list.setItemDelegate(GameDelegate(self.list))
         self.list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.list.setMouseTracking(True)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setSpacing(3)
+        self.list.setStyleSheet(f"QListWidget {{ padding: 8px 5px; background: {style.SIDEBAR}; }}")
         self.list.currentRowChanged.connect(self._on_row)
         sl.addWidget(self.list, 1)
-        foot = QHBoxLayout()
-        foot.setContentsMargins(12, 8, 12, 10)
-        self.btn_all = QPushButton("⬆  Atualizar tudo")
+        footer = QFrame()
+        footer.setObjectName("sidebarFooter")
+        footer.setStyleSheet("QFrame#sidebarFooter { border-top: 1px solid #242529; }")
+        foot = QVBoxLayout(footer)
+        foot.setContentsMargins(12, 10, 12, 12)
+        foot.setSpacing(8)
+        identity = QHBoxLayout()
+        self.footer_avatar = QLabel()
+        self.footer_avatar.setFixedSize(34, 34)
+        self.footer_avatar.setAccessibleName("Logo Phantasie")
+        footer_logo = style.load_pixmap(paths.resource("img/icon-app/Phantasie.png"))
+        if footer_logo:
+            self.footer_avatar.setPixmap(footer_logo.scaled(34, 34, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        else:
+            self.footer_avatar.setText("PH")
+            self.footer_avatar.setStyleSheet(f"color: {style.ACCENT}; font-weight: 700;")
+        self.footer_identity = QLabel(f"Phantasie Translate • v{__version__}")
+        self.footer_identity.setAccessibleName(f"Phantasie Translate versão {__version__}")
+        self.footer_identity.setWordWrap(True)
+        self.footer_identity.setStyleSheet(f"color: {style.MUTED}; font-size: 10px; font-weight: 600;")
+        identity.addWidget(self.footer_avatar)
+        identity.addWidget(self.footer_identity, 1)
+        foot.addLayout(identity)
+        self.btn_all = QPushButton("Atualizar tudo")
         style.style_button(self.btn_all, "orange")
         self.btn_all.clicked.connect(self._update_all)
         self.btn_all.hide()
-        self.btn_cfg = QPushButton("⚙")
-        self.btn_cfg.setFixedSize(36, 36)
-        self.btn_cfg.setToolTip("Configurações")
+        self.btn_cfg = QPushButton("Configurações")
+        self.btn_cfg.setMinimumHeight(38)
+        self.btn_cfg.setAccessibleName("Abrir configurações")
+        self.btn_cfg.setToolTip("Abrir configurações")
         self.btn_cfg.clicked.connect(self._open_settings)
-        foot.addWidget(self.btn_all, 1)
-        foot.addStretch(0)
+        foot.addWidget(self.btn_all)
         foot.addWidget(self.btn_cfg)
-        sl.addLayout(foot)
+        sl.addWidget(footer)
         body.addWidget(side)
 
         # área principal
         right = QWidget()
         right.setObjectName("rightPane")
-        right.setStyleSheet("QWidget#rightPane { background: #1b2838; }")
+        right.setStyleSheet(f"QWidget#rightPane {{ background: {style.BG}; }}")
         rl = QVBoxLayout(right)
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(0)
         self.banner = BannerWidget()
+        self.banner.setFixedHeight(260)
         rl.addWidget(self.banner)
         self._build_banner_panels()
 
@@ -528,18 +662,34 @@ class MainWindow(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         inner = QWidget()
         inner.setObjectName("innerPane")
-        inner.setStyleSheet("QWidget#innerPane { background: #1b2838; }")
+        inner.setStyleSheet(f"QWidget#innerPane {{ background: {style.BG}; }}")
         il = QVBoxLayout(inner)
-        il.setContentsMargins(40, 25, 40, 30)
-        il.setSpacing(14)
+        il.setContentsMargins(34, 24, 34, 30)
+        il.setSpacing(16)
         self.header_logos = QHBoxLayout()
         self.header_logos.setSpacing(18)
         self.header_logos.setAlignment(Qt.AlignLeft)
         il.addLayout(self.header_logos)
         self.lbl_title = QLabel()
         self.lbl_title.setWordWrap(True)
-        self.lbl_title.setStyleSheet("font-size: 24px; font-weight: 700;")
+        self.lbl_title.setStyleSheet(f"font-size: 25px; font-weight: 700; color: {style.TEXT};")
         il.addWidget(self.lbl_title)
+        self.collection_picker = QFrame()
+        collection_layout = QVBoxLayout(self.collection_picker)
+        collection_layout.setContentsMargins(0, 0, 0, 0)
+        collection_layout.setSpacing(6)
+        self.collection_label = QLabel("SELECIONE O JOGO DA COLETÂNEA")
+        self.collection_label.setStyleSheet(
+            f"color: {style.ACCENT}; font-size: 11px; font-weight: 700; letter-spacing: 1px;"
+        )
+        self.collection_combo = QComboBox()
+        self.collection_combo.setAccessibleName("Jogo da coletânea")
+        self.collection_combo.setMinimumHeight(42)
+        self.collection_combo.currentIndexChanged.connect(self._on_collection_game_changed)
+        collection_layout.addWidget(self.collection_label)
+        collection_layout.addWidget(self.collection_combo)
+        self.collection_picker.hide()
+        il.addWidget(self.collection_picker)
         self.drawer = VersionDrawer()
         self.drawer.selected.connect(self._on_pick_version)
         il.addWidget(self.drawer)
@@ -554,20 +704,20 @@ class MainWindow(QWidget):
         self.lbl_desc.setStyleSheet(f"color: {style.SOFT}; font-size: 13px;")
         il.addWidget(self.lbl_desc)
 
-        # Galeria de capturas de tela traduzidas, carregadas do site.
+        # Galeria de imagens e vídeos da tradução, carregados do site.
         self.gallery_frame = QFrame()
         self.gallery_frame.setObjectName("projectGallery")
         self.gallery_frame.setStyleSheet(
             f"QFrame#projectGallery {{ background: {style.PANEL}; "
-            "border: 1px solid #252a34; border-radius: 6px; }"
+            "border: 1px solid #303136; border-radius: 8px; }"
         )
         gallery_layout = QVBoxLayout(self.gallery_frame)
-        gallery_layout.setContentsMargins(14, 12, 14, 12)
-        gallery_layout.setSpacing(8)
+        gallery_layout.setContentsMargins(16, 14, 16, 14)
+        gallery_layout.setSpacing(10)
 
-        self.gallery_title = QLabel("IMAGENS DA TRADUÇÃO")
+        self.gallery_title = QLabel("IMAGENS E VÍDEOS DA TRADUÇÃO")
         self.gallery_title.setStyleSheet(
-            "color: #8c95a5; font-size: 12px; font-weight: 700;"
+            f"color: {style.MUTED}; font-size: 11px; font-weight: 700; letter-spacing: 1px;"
         )
         gallery_layout.addWidget(self.gallery_title)
 
@@ -576,8 +726,8 @@ class MainWindow(QWidget):
         self.gallery_content = QWidget()
         self.gallery_grid = QGridLayout(self.gallery_content)
         self.gallery_grid.setContentsMargins(2, 2, 2, 2)
-        self.gallery_grid.setHorizontalSpacing(14)
-        self.gallery_grid.setVerticalSpacing(14)
+        self.gallery_grid.setHorizontalSpacing(12)
+        self.gallery_grid.setVerticalSpacing(12)
         self.gallery_grid.setColumnStretch(0, 1)
         self.gallery_grid.setColumnStretch(1, 1)
         gallery_layout.addWidget(self.gallery_content)
@@ -591,6 +741,7 @@ class MainWindow(QWidget):
         self.gallery_frame.hide()
         self._gallery_game_id = ""
         self._gallery_buttons = []
+        self._gallery_video_buttons = []
         self.lbl_logo = QLabel()
         self.lbl_logo.setAlignment(Qt.AlignLeft)
         il.addWidget(self.lbl_logo)
@@ -609,7 +760,7 @@ class MainWindow(QWidget):
     # -- construção --------------------------------------------------------- #
     def _build_banner_panels(self) -> None:
         b = self.banner
-        b.tag.setStyleSheet("background: #e74c3c; color: white; font-size: 12px; font-weight: 700; border-radius: 12px; padding: 5px 12px;")
+        b.tag.setStyleSheet(f"background: {style.RED}; color: white; font-size: 12px; font-weight: 700; border-radius: 12px; padding: 5px 12px;")
 
         outer = QVBoxLayout(b.actions)  # botões em cima, versão da tradução (pequena) embaixo
         outer.setContentsMargins(0, 0, 0, 0)
@@ -628,27 +779,30 @@ class MainWindow(QWidget):
         self.btn_remove.setFixedHeight(45)
         style.style_button(self.btn_remove, "danger")
         self.btn_remove.clicked.connect(self._on_uninstall)
-        self.btn_redo = QPushButton("↻")
-        self.btn_redo.setFixedSize(45, 45)
+        self.btn_redo = QPushButton("Reparar")
+        self.btn_redo.setFixedSize(86, 45)
+        self.btn_redo.setAccessibleName("Reinstalar tradução")
         self.btn_redo.setToolTip("Reinstalar (repara a tradução)")
         self.btn_redo.clicked.connect(self._on_reinstall)
         for w in (self.btn_main, self.btn_remove, self.btn_redo):
             al.addWidget(w)
 
         b.download.setObjectName("dlpanel")
-        b.download.setStyleSheet("QFrame#dlpanel { background: rgba(11,18,26,0.85); border-radius: 6px; }")
+        b.download.setStyleSheet("QFrame#dlpanel { background: rgba(10,10,11,0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; }")
         dl = QVBoxLayout(b.download)
         dl.setContentsMargins(12, 12, 12, 12)
         row = QHBoxLayout()
         self.bar = QProgressBar()
         self.bar.setFixedWidth(220)
         self.bar.setTextVisible(False)
-        self.btn_pause = QPushButton("⏸")
-        self.btn_pause.setFixedSize(28, 28)
+        self.btn_pause = QPushButton("II")
+        self.btn_pause.setFixedSize(36, 28)
+        self.btn_pause.setAccessibleName("Pausar download")
         self.btn_pause.setStyleSheet("padding: 0;")
         self.btn_pause.clicked.connect(self._on_pause)
-        self.btn_cancel = QPushButton("✕")
-        self.btn_cancel.setFixedSize(28, 28)
+        self.btn_cancel = QPushButton("X")
+        self.btn_cancel.setFixedSize(36, 28)
+        self.btn_cancel.setAccessibleName("Cancelar download")
         self.btn_cancel.setStyleSheet(f"padding: 0; background: {style.RED};")
         self.btn_cancel.clicked.connect(self._on_cancel)
         row.addWidget(self.bar)
@@ -662,7 +816,7 @@ class MainWindow(QWidget):
         b.download.hide()
 
         b.progress.setObjectName("prpanel")
-        b.progress.setStyleSheet("QFrame#prpanel { background: rgba(11,18,26,0.85); border-radius: 6px; }")
+        b.progress.setStyleSheet("QFrame#prpanel { background: rgba(10,10,11,0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; }")
         b.progress.setFixedWidth(170)
         pl = QVBoxLayout(b.progress)
         pl.setContentsMargins(12, 12, 12, 12)
@@ -679,27 +833,33 @@ class MainWindow(QWidget):
             pl.addLayout(head)
             track = QFrame()
             track.setFixedHeight(5)
-            track.setStyleSheet("QFrame { background: #1c212b; border-radius: 2px; }")
+            track.setStyleSheet("QFrame { background: #292a2e; border-radius: 2px; }")
             bar.setParent(track)
             bar.setFixedHeight(5)
-            bar.setStyleSheet("QFrame { background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #8c52ff, stop:1 #00bbf9); border-radius: 2px; }")
+            bar.setStyleSheet(f"QFrame {{ background: {style.ACCENT}; border-radius: 2px; }}")
             pl.addWidget(track)
             pl.addSpacing(6)
 
     def _build_credits(self) -> QFrame:
         f = QFrame()
-        f.setStyleSheet(f"QFrame#cr {{ background: {style.PANEL}; border: 1px solid #252a34; border-radius: 6px; }}")
+        f.setStyleSheet(f"QFrame#cr {{ background: {style.PANEL}; border: 1px solid #303136; border-radius: 8px; }}")
         f.setObjectName("cr")
         lay = QVBoxLayout(f)
         lay.setContentsMargins(16, 16, 16, 16)
         h = QLabel("CRÉDITOS DA TRADUÇÃO")
-        h.setStyleSheet("color: #8c95a5; font-size: 12px; font-weight: 700;")
+        h.setStyleSheet(f"color: {style.MUTED}; font-size: 11px; font-weight: 700; letter-spacing: 1px;")
         lay.addWidget(h)
         grid = QGridLayout()
         grid.setHorizontalSpacing(24)
         self._cr_labels = {}
-        cols = [("tr", "🌎 TRADUÇÃO & REVISÃO", 0, "#ffffff"), ("de", "🎨 DESIGN GRÁFICO", 1, "#ffffff"),
-                ("to", "🛠 FERRAMENTAS", 1, "#ffffff"), ("th", "⭐ AGRADECIMENTOS ESPECIAIS", 2, style.CYAN)]
+        cols = [
+            ("tr", "🌎 TRADUÇÃO", 0, "#ffffff"),
+            ("ed", "✏ EDIÇÃO / REVISÃO", 0, "#ffffff"),
+            ("de", "🎨 DESIGN GRÁFICO", 1, "#ffffff"),
+            ("dv", "🏢 DESENVOLVEDORA", 1, "#ffffff"),
+            ("to", "🛠 FERRAMENTAS", 1, "#ffffff"),
+            ("th", "⭐ AGRADECIMENTOS ESPECIAIS", 2, style.CYAN),
+        ]
         self._cr_boxes = {}
         col_layouts = [QVBoxLayout(), QVBoxLayout(), QVBoxLayout()]
         for cl in col_layouts:
@@ -725,27 +885,109 @@ class MainWindow(QWidget):
     # -- catálogo ------------------------------------------------------------ #
     def set_catalog(self, cat: Catalog) -> None:
         keep = self._current_game.id if self._current_game else None
+        if self._current_game and self._current_game.collection_id:
+            self._collection_selection[self._current_game.collection_id] = self._current_game.id
         self.catalog = cat
         self._outdated_installer = bool(cat.min_installer and selfupdate.is_newer(cat.min_installer))
         if self._outdated_installer:
             self._show_notice("Este instalador é antigo demais para as traduções mais novas. Atualize para continuar instalando.", bool(self._update_info))
+        self._apply_catalog_filters(keep_game_id=keep)
+        self._fetch_remote_images()
+
+    def _set_catalog_sort(self, sort_key: str) -> None:
+        self._catalog_sort = sort_key
+        self._apply_catalog_filters()
+
+    def _apply_catalog_filters(self, _text: str = "", keep_game_id: Optional[str] = None) -> None:
+        selected_id = keep_game_id
+        if selected_id is None and self.list.currentItem():
+            selected_id = self.list.currentItem().data(ROLE_GAME)
+        query = self.search_input.text().strip().casefold()
+        groups = self._catalog_groups()
+        groups = [
+            (game, members) for game, members in groups
+            if not query or any(query in name.casefold() for name in (
+                game.collection_name if len(members) > 1 else game.name,
+                *(member.name for member in members),
+            ))
+        ]
+        if self._catalog_sort in ("name-asc", "name-desc"):
+            groups.sort(
+                key=lambda group: (group[0].collection_name if len(group[1]) > 1 else group[0].name).casefold(),
+                reverse=self._catalog_sort == "name-desc",
+            )
+        elif self._catalog_sort in ("size-asc", "size-desc"):
+            known_sizes = []
+            unknown_sizes = []
+            for game, members in groups:
+                sizes = [
+                    version.size
+                    for member in members
+                    if (version := member.default()) is not None and version.size > 0
+                ]
+                if sizes:
+                    known_sizes.append(((game, members), min(sizes)))
+                else:
+                    unknown_sizes.append((game, members))
+            known_sizes.sort(key=lambda entry: entry[1], reverse=self._catalog_sort == "size-desc")
+            groups = [group for group, _size in known_sizes] + unknown_sizes
+
         self.list.blockSignals(True)
         self.list.clear()
-        for g in cat.games:
-            item = QListWidgetItem(g.name)
-            item.setData(ROLE_GAME, g.id)
-            item.setIcon(QIcon(style.rounded_icon(style.load_pixmap(catalog.local_image(g.icon)), 32)))
+        for game, members in groups:
+            item = QListWidgetItem(
+                game.collection_name if len(members) > 1 else game.name
+            )
+            item.setData(ROLE_GAME, game.id)
+            item.setIcon(QIcon(style.rounded_icon(style.load_pixmap(catalog.local_image(game.icon)), 32)))
             self.list.addItem(item)
         self.list.blockSignals(False)
         self._refresh_badges()
-        row = next((i for i, g in enumerate(cat.games) if g.id == keep), 0)
-        if cat.games:
-            self.list.setCurrentRow(row)
-            self._on_row(row)
-        self._fetch_remote_images()
+
+        row = next(
+            (
+                i for i in range(self.list.count())
+                if any(
+                    game.id == selected_id
+                    for game in self._collection_members(
+                        self.catalog.game(self.list.item(i).data(ROLE_GAME))
+                    )
+                )
+            ),
+            0,
+        )
+        self.list.setCurrentRow(row if self.list.count() else -1)
+
+    def _catalog_groups(self) -> list[tuple[Game, list[Game]]]:
+        groups: list[tuple[Game, list[Game]]] = []
+        seen: set[tuple[str, str]] = set()
+        for game in self.catalog.games:
+            key = ("collection", game.collection_id) if game.collection_id else ("game", game.id)
+            if key in seen:
+                continue
+            seen.add(key)
+            members = self._collection_members(game)
+            groups.append((game, members if len(members) > 1 else [game]))
+        return groups
+
+    def _collection_members(self, game: Optional[Game]) -> list[Game]:
+        if game is None:
+            return []
+        if not game.collection_id:
+            return [game]
+        members = [
+            member for member in self.catalog.games
+            if member.collection_id == game.collection_id
+        ]
+        return members or [game]
 
     def _fetch_remote_images(self) -> None:
-        remote = {r for g in self.catalog.games for r in (g.icon, g.banner, g.logo) if r.startswith("http") and catalog.local_image(r) is None}
+        remote = {
+            r
+            for g in self.catalog.games
+            for r in (g.icon, g.banner, g.project_icon, g.logo)
+            if r.startswith("http") and catalog.local_image(r) is None
+        }
         if not remote:
             return
 
@@ -757,35 +999,72 @@ class MainWindow(QWidget):
         run_task(work, on_done=lambda _: self._reload_icons())
 
     def _reload_icons(self) -> None:
-        for i, g in enumerate(self.catalog.games):
-            self.list.item(i).setIcon(QIcon(style.rounded_icon(style.load_pixmap(catalog.local_image(g.icon)), 32)))
+        for i in range(self.list.count()):
+            game = self.catalog.game(self.list.item(i).data(ROLE_GAME))
+            if game is not None:
+                self.list.item(i).setIcon(QIcon(style.rounded_icon(style.load_pixmap(catalog.local_image(game.icon)), 32)))
         if self._current_game:
             self._show_game(self._current_game)
 
     def _refresh_badges(self) -> None:
         n_upd = 0
-        for i, g in enumerate(self.catalog.games):
-            rec = state.get_install(g.id)
+        for i in range(self.list.count()):
+            g = self.catalog.game(self.list.item(i).data(ROLE_GAME))
+            if g is None:
+                continue
             badge = ""
-            if rec:
-                v = g.version_by_id(rec.get("version_id", ""))
-                if v and compute_action(v, rec, opts=g.options_for(v), chosen=rec.get("options"))[0] == "update":
-                    badge, n_upd = "update", n_upd + 1
-                else:
+            for member in self._collection_members(g):
+                rec = state.get_install(member.id)
+                if not rec:
+                    continue
+                version = member.version_by_id(rec.get("version_id", ""))
+                if version and compute_action(
+                    version, rec, opts=member.options_for(version),
+                    chosen=rec.get("options"),
+                )[0] == "update":
+                    badge = "update"
+                    n_upd += 1
+                elif not badge:
                     badge = "installed"
             self.list.item(i).setData(ROLE_BADGE, badge)
         self.btn_all.setVisible(n_upd > 0)
-        self.btn_all.setText(f"⬆  Atualizar tudo ({n_upd})")
+        self.btn_all.setText(f"Atualizar tudo ({n_upd})")
         self.list.viewport().update()
 
     # -- seleção ------------------------------------------------------------- #
     def _on_row(self, row: int) -> None:
-        if 0 <= row < len(self.catalog.games):
-            g = self.catalog.games[row]
+        if 0 <= row < self.list.count():
+            g = self.catalog.game(self.list.item(row).data(ROLE_GAME))
+            if g is None:
+                return
+            members = self._collection_members(g)
+            if len(members) > 1:
+                selected_id = self._collection_selection.get(g.collection_id, "")
+                g = next((member for member in members if member.id == selected_id), None)
+                if g is None:
+                    g = next(
+                        (member for member in members if state.get_install(member.id)),
+                        members[0],
+                    )
             rec = state.get_install(g.id)
             vid = (rec or {}).get("version_id") or (g.default().id if g.default() else "")
             self._current_version_id = vid
             self._show_game(g)
+
+    def _on_collection_game_changed(self, index: int) -> None:
+        if self._busy or index < 0 or self._current_game is None:
+            return
+        game_id = self.collection_combo.itemData(index)
+        game = self.catalog.game(game_id)
+        if game is None or game.collection_id != self._current_game.collection_id:
+            return
+        self._collection_selection[game.collection_id] = game.id
+        rec = state.get_install(game.id)
+        self._current_version_id = (
+            (rec or {}).get("version_id")
+            or (game.default().id if game.default() else "")
+        )
+        self._show_game(game)
 
     def _on_pick_version(self, vid: str) -> None:
         if self._busy:
@@ -808,9 +1087,10 @@ class MainWindow(QWidget):
                 widget.setParent(None)
                 widget.deleteLater()
         self._gallery_buttons.clear()
+        self._gallery_video_buttons.clear()
 
     def _load_project_gallery(self, game: Game) -> None:
-        """Busca as imagens do projeto sem bloquear a interface."""
+        """Busca as imagens e vídeos do projeto sem bloquear a interface."""
         slug = str(getattr(game, "website_slug", "") or "").strip()
         # O catálogo remoto pode ainda não ter website_slug. Use o vínculo
         # conhecido pelo ID do jogo para que a galeria continue funcionando.
@@ -825,30 +1105,44 @@ class MainWindow(QWidget):
             for u in (getattr(game, "gallery_images", None) or [])
             if str(u).strip().lower().startswith(("http://", "https://"))
         ]
+        video_urls = [
+            project_gallery.safe_url(u)
+            for u in (getattr(game, "gallery_videos", None) or [])
+            if str(u).strip().lower().startswith(("http://", "https://"))
+        ]
         self._gallery_game_id = game.id
         self._clear_gallery()
 
-        if not slug and not direct_urls and not phantasie_slug:
+        if not slug and not direct_urls and not video_urls and not phantasie_slug:
             self.gallery_frame.hide()
             return
 
         self.gallery_frame.show()
-        self.gallery_status.setText("Carregando imagens traduzidas...")
+        self.gallery_status.setText("Carregando mídia da tradução...")
 
         def work(_emit):
+            videos = list(video_urls)
             if direct_urls:
                 urls, reason = direct_urls, ""
             elif phantasie_slug:
                 try:
-                    urls = project_gallery.get_phantasie_images(phantasie_slug)
+                    urls, phantasie_videos = project_gallery.get_phantasie_media(phantasie_slug)
+                    videos.extend(url for url in phantasie_videos if url not in videos)
                 except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                    return game.id, [], "Não foi possível consultar a prévia da Phantasie Translate."
+                    return game.id, [], videos, "Não foi possível consultar a prévia da Phantasie Translate."
                 reason = "A prévia da Phantasie Translate está sem imagens."
+            elif not slug:
+                urls, reason = [], ""
             else:
                 project = get_project(slug)
-                if not project:
-                    return game.id, [], project_gallery.LAST_ERROR
-                urls, reason = project.get("images", []), project_gallery.LAST_ERROR
+                if not project and not videos:
+                    return game.id, [], videos, project_gallery.LAST_ERROR
+                urls = project.get("images", []) if project else []
+                reason = project_gallery.LAST_ERROR if project else ""
+                if project and project.get("youtube_url"):
+                    video_url = project_gallery.safe_url(project["youtube_url"])
+                    if video_url not in videos:
+                        videos.append(video_url)
 
             downloaded = []
             for url in urls:
@@ -858,20 +1152,41 @@ class MainWindow(QWidget):
                         downloaded.append((url, data))
                 except Exception as exc:  # noqa: BLE001 - uma imagem ruim não derruba as outras
                     reason = f"falha ao baixar {url.rsplit('/', 1)[-1]} ({type(exc).__name__}: {exc})"
-            return game.id, downloaded, reason
+            return game.id, downloaded, videos, reason
 
         def done(result):
-            game_id, images, reason = result
+            game_id, images, videos, reason = result
             # A resposta pode chegar depois que outro jogo já foi selecionado.
             if game_id != self._gallery_game_id:
                 return
 
-            if not images:
-                text = "Nenhuma imagem disponível para este projeto."
+            if not images and not videos:
+                text = "Nenhuma imagem ou vídeo disponível para este projeto."
                 if reason:
                     text += f"\n({reason})"
                 self.gallery_status.setText(text)
                 return
+
+            for video_index, url in enumerate(videos, start=1):
+                button = QPushButton("▶  Assistir vídeo no navegador")
+                button.setMinimumSize(220, 140)
+                button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+                button.setMaximumHeight(225)
+                button.setCursor(Qt.PointingHandCursor)
+                button.setAccessibleName(f"Assistir vídeo {video_index} da tradução de {game.name}")
+                button.setToolTip("Abre o vídeo no navegador padrão")
+                button.setStyleSheet(
+                    "QPushButton { background: #202125; border: 1px solid #35363b; "
+                    "border-radius: 8px; padding: 8px; color: white; font-weight: 700; } "
+                    f"QPushButton:hover {{ background: #292a2f; border: 1px solid {style.ACCENT}; }}"
+                    f"QPushButton:focus {{ border: 2px solid {style.ACCENT}; }}"
+                )
+                button.clicked.connect(
+                    lambda checked=False, video=url: self._open_gallery_video(video)
+                )
+                grid_index = self.gallery_grid.count()
+                self.gallery_grid.addWidget(button, grid_index // 2, grid_index % 2)
+                self._gallery_video_buttons.append(button)
 
             shown = 0
             for index, (url, data) in enumerate(images, start=1):
@@ -883,36 +1198,42 @@ class MainWindow(QWidget):
                         continue
 
                 button = QPushButton()
-                button.setMinimumSize(360, 203)
+                button.setMinimumSize(220, 140)
                 button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
                 button.setMaximumHeight(225)
                 button.setCursor(Qt.PointingHandCursor)
-                button.setFocusPolicy(Qt.NoFocus)
                 button.setIcon(QIcon(pixmap))
                 button.setIconSize(QSize(344, 193))
                 button.setToolTip(f"Imagem {index} — clique para ampliar")
+                button.setAccessibleName(f"Ampliar imagem {index} da tradução de {game.name}")
+                button.setAccessibleDescription("Abre uma prévia da imagem do projeto.")
                 button.setStyleSheet(
-                    "QPushButton { background: #202936; border: 1px solid #343d4b; "
-                    "border-radius: 5px; padding: 4px; } "
-                    f"QPushButton:hover {{ border: 1px solid {style.CYAN}; }}"
+                    "QPushButton { background: #202125; border: 1px solid #35363b; "
+                    "border-radius: 8px; padding: 4px; } "
+                    f"QPushButton:hover {{ background: #292a2f; border: 1px solid {style.ACCENT}; }}"
+                    f"QPushButton:focus {{ border: 2px solid {style.ACCENT}; }}"
                 )
                 button.clicked.connect(
                     lambda checked=False, image=pixmap: self._show_gallery_image(image)
                 )
                 # Duas colunas: as capturas ficam grandes e visíveis sem clique.
-                grid_index = len(self._gallery_buttons)
+                grid_index = self.gallery_grid.count()
                 self.gallery_grid.addWidget(button, grid_index // 2, grid_index % 2)
                 self._gallery_buttons.append(button)
                 shown += 1
 
+            status_parts = []
             if shown:
-                self.gallery_status.setText(
-                    f"{shown} imagem(ns) traduzida(s) · clique em uma para ampliar"
-                )
-            else:
-                self.gallery_status.setText(
-                    "As imagens foram encontradas, mas não puderam ser abertas."
-                )
+                self._resize_gallery_images()
+                status_parts.append(f"{shown} imagem(ns) · clique para ampliar")
+            elif images:
+                status_parts.append("As imagens foram encontradas, mas não puderam ser abertas.")
+            if videos:
+                video_label = "1 vídeo" if len(videos) == 1 else f"{len(videos)} vídeos"
+                status_parts.append(f"{video_label} · clique para abrir no navegador")
+            if reason:
+                status_parts.append(reason)
+            self.gallery_status.setText(" · ".join(status_parts))
 
         def fail(_error):
             if self._gallery_game_id == game.id:
@@ -921,6 +1242,10 @@ class MainWindow(QWidget):
                 )
 
         run_task(work, on_done=done, on_fail=fail)
+
+    def _open_gallery_video(self, url: str) -> None:
+        if not QDesktopServices.openUrl(QUrl(url)):
+            QMessageBox.warning(self, "Vídeo", "Não foi possível abrir o vídeo no navegador.")
 
     def _show_gallery_image(self, pixmap: QPixmap) -> None:
         """Exibe uma captura em tamanho ampliado."""
@@ -938,6 +1263,22 @@ class MainWindow(QWidget):
         layout.addWidget(preview)
         dialog.exec()
 
+    def _resize_gallery_images(self) -> None:
+        if not self._gallery_buttons:
+            return
+        column_width = max(220, (self.gallery_content.width() - self.gallery_grid.horizontalSpacing()) // 2)
+        image_width = max(200, min(344, column_width - 18))
+        image_size = QSize(image_width, round(image_width * 9 / 16))
+        for button in self._gallery_buttons:
+            button.setIconSize(image_size)
+            button.setMinimumHeight(image_size.height() + 16)
+            button.setMaximumHeight(image_size.height() + 24)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if hasattr(self, "gallery_content"):
+            self._resize_gallery_images()
+
     def _show_game(self, g: Game) -> None:
         self._current_game = g
         rec = state.get_install(g.id)
@@ -946,11 +1287,26 @@ class MainWindow(QWidget):
             self._current_version_id = v.id
 
         self.lbl_title.setText(g.name)
+        members = self._collection_members(g)
+        show_picker = len(members) > 1
+        self.collection_picker.setVisible(show_picker)
+        if show_picker:
+            self.collection_combo.blockSignals(True)
+            self.collection_combo.clear()
+            for member in members:
+                self.collection_combo.addItem(member.name, member.id)
+            self.collection_combo.setCurrentIndex(
+                max(0, self.collection_combo.findData(g.id))
+            )
+            self.collection_combo.blockSignals(False)
+            self._collection_selection[g.collection_id] = g.id
         self.lbl_desc.setText(g.description)
         self._load_project_gallery(g)
         self.banner.tag.setText(g.status_label)
         self.banner.tag.setStyleSheet(f"background: {g.status_color}; color: white; font-size: 12px; font-weight: 700; border-radius: 12px; padding: 5px 12px;")
-        self.banner.set_banner(style.load_pixmap(catalog.local_image(g.banner)), g.banner_offset)
+        banner_path = catalog.local_image(g.banner)
+        self.banner.set_banner(style.load_pixmap(banner_path), g.banner_offset, banner_path)
+        self.banner.set_project_icon(style.load_pixmap(catalog.local_image(g.project_icon)))
 
         while self.header_logos.count():
             label = self.header_logos.takeAt(0).widget()
@@ -972,7 +1328,11 @@ class MainWindow(QWidget):
 
         self.credits.setVisible(g.has_credits)
         self._cr_labels["to"][0].setText(f"🛠 {g.credits_tools_label or 'FERRAMENTAS'}")
-        for key, items in (("tr", g.credits_translation), ("de", g.credits_design), ("to", g.credits_tools), ("th", g.credits_thanks)):
+        for key, items in (
+            ("tr", g.credits_translation), ("ed", g.credits_editing),
+            ("dv", g.credits_developer), ("de", g.credits_design),
+            ("to", g.credits_tools), ("th", g.credits_thanks),
+        ):
             t, body = self._cr_labels[key]
             t.setVisible(bool(items))
             body.setVisible(bool(items))
@@ -1134,7 +1494,7 @@ class MainWindow(QWidget):
         self.bar.setRange(0, 100)
         self.bar.setValue(0)
         self.btn_pause.show()
-        self.btn_pause.setText("⏸")
+        self.btn_pause.setText("II")
         self.btn_cancel.show()
 
         def reusable(url, sha, size, zp: Path) -> bool:
@@ -1217,10 +1577,12 @@ class MainWindow(QWidget):
         if self._downloader:
             if self._downloader.paused:
                 self._downloader.resume()
-                self.btn_pause.setText("⏸")
+                self.btn_pause.setText("II")
+                self.btn_pause.setAccessibleName("Pausar download")
             else:
                 self._downloader.pause()
-                self.btn_pause.setText("▶")
+                self.btn_pause.setText(">")
+                self.btn_pause.setAccessibleName("Continuar download")
 
     def _on_cancel(self) -> None:
         if self._downloader:
@@ -1257,7 +1619,7 @@ class MainWindow(QWidget):
             return
         s["shortcut_offered"] = True
         state.save_settings(s)
-        if QMessageBox.question(self, "Atalho", "Criar um atalho do Starlight Translate no menu e na área de trabalho,\npara abrir mais fácil da próxima vez?") == QMessageBox.Yes:
+        if QMessageBox.question(self, "Atalho", "Criar um atalho do Phantasie Translate no menu e na área de trabalho,\npara abrir mais fácil da próxima vez?") == QMessageBox.Yes:
             made = shortcut.create()
             if not made:
                 QMessageBox.information(self, "Atalho", "Não consegui criar o atalho, mas você pode continuar usando o arquivo baixado normalmente.")
@@ -1275,7 +1637,7 @@ class MainWindow(QWidget):
         ups = pending_updates(self.catalog)
         if not ups:
             return
-        lines = "\n".join(f"• {g.name}  →  {v.label} (v{v.version})" for g, v in ups)
+        lines = "\n".join(f"- {g.name}: {v.label} (v{v.version})" for g, v in ups)
         box = QMessageBox(self)
         box.setWindowTitle("Atualizações disponíveis")
         box.setText(f"Há {len(ups)} tradução(ões) com versão nova:\n\n{lines}")

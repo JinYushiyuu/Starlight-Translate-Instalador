@@ -6,7 +6,7 @@ from typing import Optional
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPixmap
-from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from .. import app_config, paths
 from . import style
@@ -21,29 +21,52 @@ class IntroWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(app_config.APP_TITLE)
-        self.setFixedSize(800, 550)
+        self.setMinimumSize(560, 400)
+        self.resize(800, 550)
+        self._source_bg: Optional[QPixmap] = None
         self._bg: Optional[QPixmap] = None
         files = [paths.resource(f"img/Starlight-slider/{n}") for n in SLIDES]
         files = [f for f in files if f.exists()]
         if files:
             pm = QPixmap(str(random.choice(files)))
-            self._bg = None if pm.isNull() else pm.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            self._source_bg = None if pm.isNull() else pm
+            self._resize_background()
 
         lay = QVBoxLayout(self)
+        lay.setContentsMargins(32, 30, 32, 30)
         lay.setAlignment(Qt.AlignCenter)
-        title = QLabel("Starlight Translate Instalador")
+        brand_row = QWidget()
+        brand_layout = QHBoxLayout(brand_row)
+        brand_layout.setContentsMargins(0, 0, 0, 0)
+        brand_layout.setSpacing(16)
+        brand = QLabel()
+        brand.setAlignment(Qt.AlignCenter)
+        brand.setAccessibleName("Logo Phantasie")
+        brand.setFixedSize(420, 96)
+        logo_path = paths.resource("img/Phantasie-Translate/Logo4.png")
+        logo = QPixmap(str(logo_path)) if logo_path.exists() else QPixmap()
+        if not logo.isNull():
+            brand.setPixmap(logo.scaled(420, 96, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        else:
+            brand.setText("PHANTASIE")
+            brand.setStyleSheet(f"font-size: 30px; font-weight: 800; color: {style.ACCENT};")
+        brand_layout.addWidget(brand)
+        title = QLabel("INSTALADOR DE TRADUÇÕES")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 32px; font-weight: 700;")
-        sub = QLabel("Um instalador que une as traduções da Starlight Translate e Phantasie Translate")
+        title.setStyleSheet("font-size: 25px; font-weight: 700;")
+        sub = QLabel("Instalador oficial da Phantasie Translate!\nClique em INICIAR para abrir o catálogo de traduções.")
         sub.setAlignment(Qt.AlignCenter)
         sub.setWordWrap(True)
         sub.setStyleSheet(f"font-size: 14px; color: {style.SOFT};")
         self.btn = QPushButton("INICIAR")
-        self.btn.setFixedSize(200, 50)
+        self.btn.setMinimumSize(200, 50)
         self.btn.setCursor(Qt.PointingHandCursor)
+        self.btn.setAccessibleName("Iniciar o catálogo de traduções")
         style.style_button(self.btn, "primary")
         self.btn.clicked.connect(self.start.emit)
         lay.addStretch(1)
+        lay.addWidget(brand_row, alignment=Qt.AlignCenter)
+        lay.addSpacing(12)
         lay.addWidget(title)
         lay.addSpacing(8)
         lay.addWidget(sub)
@@ -51,16 +74,33 @@ class IntroWindow(QWidget):
         lay.addWidget(self.btn, alignment=Qt.AlignCenter)
         lay.addStretch(1)
 
-        credit = QLabel(app_config.CREDITS_LINE, self)
-        credit.setStyleSheet("font-size: 12px; font-weight: 700; color: #e2e8f0;")
-        credit.adjustSize()
-        credit.move(25, self.height() - credit.height() - 22)
-        gear = QPushButton("⚙", self)
-        gear.setFixedSize(40, 40)
-        gear.setToolTip("Configurações (pasta de download)")
-        gear.setStyleSheet(f"QPushButton {{ border-radius: 20px; font-size: 18px; padding: 0; background: {style.CARD}; }} QPushButton:hover {{ background: {style.CARD_HOVER}; }}")
-        gear.move(self.width() - 65, self.height() - 60)
-        gear.clicked.connect(self.settings.emit)
+        self.credit = QLabel(app_config.CREDITS_LINE, self)
+        self.credit.setStyleSheet("font-size: 12px; font-weight: 700; color: #e2e2e4;")
+        self.credit.adjustSize()
+        self.gear = QPushButton("Configurações", self)
+        self.gear.setFixedSize(132, 40)
+        self.gear.setAccessibleName("Abrir configurações")
+        self.gear.setToolTip("Configurações do Instalador")
+        self.gear.setStyleSheet(f"QPushButton {{ border-radius: 8px; font-size: 12px; background: {style.CARD}; }} QPushButton:hover {{ background: {style.CARD_HOVER}; }} QPushButton:focus {{ border: 2px solid {style.ACCENT}; }}")
+        self.gear.clicked.connect(self.settings.emit)
+        self._position_footer()
+
+    def _resize_background(self) -> None:
+        if self._source_bg:
+            self._bg = self._source_bg.scaled(
+                self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation
+            )
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._resize_background()
+        self._position_footer()
+
+    def _position_footer(self) -> None:
+        if hasattr(self, "credit"):
+            self.credit.move(25, self.height() - self.credit.height() - 22)
+        if hasattr(self, "gear"):
+            self.gear.move(self.width() - self.gear.width() - 24, self.height() - 60)
 
     def paintEvent(self, e):
         p = QPainter(self)

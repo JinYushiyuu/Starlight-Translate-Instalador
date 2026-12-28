@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 from pathlib import Path
 
-APP_DIR_NAME = "StarlightTranslate"
+APP_DIR_NAME = "PhantasieTranslate"
+LEGACY_APP_DIR_NAME = "StarlightTranslate"  # nome usado até a versão 2.4.7
 
 
 def is_frozen() -> bool:
@@ -39,6 +41,29 @@ def config_dir() -> Path:
     return _mk(base / APP_DIR_NAME)
 
 
+def migrate_legacy_config() -> list[str]:
+    """Traz preferências e registros de instalação da época do nome Starlight.
+
+    Só copia o que ainda não existe na pasta nova; a pasta antiga fica intacta.
+    """
+    if os.environ.get("STARLIGHT_CONFIG_DIR"):
+        return []
+    copied: list[str] = []
+    try:
+        new = config_dir()
+        old = new.with_name(LEGACY_APP_DIR_NAME)
+        for name in ("settings.json", "installs.json"):
+            src, dst = old / name, new / name
+            if src.is_file() and not dst.exists():
+                tmp = dst.with_name(dst.name + ".tmp")
+                shutil.copyfile(src, tmp)
+                os.replace(tmp, dst)
+                copied.append(name)
+    except OSError:
+        pass  # sem migração o instalador ainda abre normalmente
+    return copied
+
+
 def cache_dir() -> Path:
     override = os.environ.get("STARLIGHT_CACHE_DIR")
     if override:
@@ -53,7 +78,7 @@ def cache_dir() -> Path:
 def default_download_dir() -> Path:
     docs = Path.home() / "Documents"
     base = docs if docs.is_dir() else Path.home()
-    return base / "Starlight_Downloads"
+    return base / "Phantasie_Downloads"
 
 
 def executable_path() -> Path:

@@ -71,9 +71,6 @@
       "description": "Esta história decorre três anos antes dos eventos do jogo anterior \"Atelier Ryza: Ever Darkness & the Secret Hideout\", e retrata a reunião de Ryza com os seus amigos, numa aventura entre despedidas e novas amizades em busca de um tesouro de valor incalculável.",
       "icon": "img/icons/Ryza2.jpg",
       "banner": "img/banner/Ryza2.jpg",
-      "header_logos": [
-        "img/Phantasie-Translate/logo-horizontal.png"
-      ],
       "banner_offset": [
         0,
         -10
@@ -115,9 +112,6 @@
       "description": "Tudo começa quando o arquipélago Kark Isles aparece ao lado da terra natal de Ryza, a protagonista. Com receio que seja uma ameaça ao seu lar, Ryza e amigos investigam as ilhas, deparando-se com ruínas e um portão enorme.",
       "icon": "img/icons/Ryza3.jpg",
       "banner": "img/banner/Ryza3.jpg",
-      "header_logos": [
-        "img/Phantasie-Translate/logo-horizontal.png"
-      ],
       "banner_offset": [
         0,
         -50
@@ -358,9 +352,6 @@
       "icon": "img/icons/Estelle.jpg",
       "banner": "img/banner/sky1st.jpg",
       "phantasie_slug": "trails-in-the-sky-1st-chapter",
-      "header_logos": [
-        "img/Phantasie-Translate/logo-horizontal.png"
-      ],
       "banner_offset": [
         0,
         0
@@ -395,9 +386,6 @@
       "description": "",
       "icon": "",
       "banner": "img/banner/sky2nd.jpg",
-      "header_logos": [
-        "img/Phantasie-Translate/logo-horizontal.png"
-      ],
       "banner_offset": [
         0,
         0
@@ -434,10 +422,6 @@
       "description": "Alice desperta sem memórias em um País das Maravilhas sombrio e precisa derrotar a Rainha de Copas para conquistar sua liberdade.",
       "icon": "img/icons/Crymelight.png",
       "banner": "https://media.phantasietranslate.com.br/site/8f978495-b8ed-45a1-9d58-70442c16b417.webp",
-      "header_logos": [
-        "img/Phantasie-Translate/logo-horizontal.png",
-        "img/Phantasie-Translate/Mil-logo.png"
-      ],
       "banner_offset": [
         0,
         0

@@ -83,6 +83,8 @@ class Game:
     pct_translated: float = 0.0
     pct_reviewed: float = 0.0
     credits_translation: list[str] = field(default_factory=list)
+    credits_editing: list[str] = field(default_factory=list)
+    credits_developer: list[str] = field(default_factory=list)
     credits_design: list[str] = field(default_factory=list)
     credits_tools: list[str] = field(default_factory=list)
     credits_thanks: list[str] = field(default_factory=list)
@@ -93,15 +95,22 @@ class Game:
     options: list[Option] = field(default_factory=list)
     website_slug: str = ""
     gallery_images: list[str] = field(default_factory=list)  # URLs diretas (ex.: site parceiro)
+    gallery_videos: list[str] = field(default_factory=list)
     phantasie_slug: str = ""
     download_blocked: bool = False
     credits_tools_label: str = ""
     header_logos: list[str] = field(default_factory=list)
     linux_launch: Optional[str] = None  # opções de inicialização da Steam no Linux ("" = não precisa; None = não informado)
+    project_icon: str = ""
+    collection_id: str = ""
+    collection_name: str = ""
 
     @property
     def has_credits(self) -> bool:
-        return any([self.credits_translation, self.credits_design, self.credits_tools, self.credits_thanks])
+        return any([
+            self.credits_translation, self.credits_editing, self.credits_developer,
+            self.credits_design, self.credits_tools, self.credits_thanks,
+        ])
 
     @property
     def available(self) -> bool:
@@ -208,6 +217,9 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
         st = g.get("status") or {}
         pr = g.get("progress") or {}
         cr = g.get("credits") or {}
+        collection = g.get("collection") or {}
+        if not isinstance(collection, dict):
+            collection = {}
         vers: list[Version] = []
         for v in g.get("versions", []):
             url = (v.get("url") or "").strip()
@@ -234,6 +246,7 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 description=str(g.get("description") or ""),
                 icon=str(g.get("icon") or ""),
                 banner=str(g.get("banner") or ""),
+                project_icon=str(g.get("project_icon") or ""),
                 logo=str(g.get("logo") or ""),
                 header_logos=list(g.get("header_logos") or []),
                 manifest_url=str(g.get("manifest_url") or "").strip(),
@@ -243,6 +256,8 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 pct_translated=_f(pr.get("translated")),
                 pct_reviewed=_f(pr.get("reviewed")),
                 credits_translation=list(cr.get("translation") or []),
+                credits_editing=list(cr.get("editing") or []),
+                credits_developer=list(cr.get("developer") or []),
                 credits_design=list(cr.get("design") or []),
                 credits_tools=list(cr.get("tools") or []),
                 credits_tools_label=str(cr.get("tools_label") or "").strip(),
@@ -254,9 +269,12 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 options=_parse_options(g.get("options")),
                 website_slug=str(g.get("website_slug") or "").strip(),
                 gallery_images=[str(x).strip() for x in (g.get("gallery_images") or []) if str(x).strip()],
+                gallery_videos=[str(x).strip() for x in (g.get("gallery_videos") or []) if str(x).strip()],
                 phantasie_slug=str(g.get("phantasie_slug") or "").strip(),
                 download_blocked=bool(g.get("download_blocked", False)),
                 linux_launch=str(g["linux_launch"]).strip() if g.get("linux_launch") is not None else None,
+                collection_id=str(collection.get("id") or "").strip(),
+                collection_name=str(collection.get("name") or "").strip(),
             )
         )
     return Catalog(games=games, updated=str(data.get("updated") or ""), min_installer=str(data.get("min_installer") or ""), source=source)

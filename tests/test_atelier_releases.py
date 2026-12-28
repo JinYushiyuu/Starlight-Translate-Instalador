@@ -72,7 +72,8 @@ def test_caixinha_linux_troca_e_copia_o_comando(monkeypatch, tmp_path):
     monkeypatch.setattr(mw.MainWindow, "_load_project_gallery", lambda *a: None)
     cat = catalog.load_bundled()
     for g in cat.games:
-        g.default().available = g.linux_launch is not None
+        if g.default() is not None:  # projetos só de vitrine não têm versão para baixar
+            g.default().available = g.linux_launch is not None
     w = mw.MainWindow(cat)
     for g in cat.games:
         w._show_game(g)

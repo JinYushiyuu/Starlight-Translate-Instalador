@@ -20,13 +20,15 @@ CATALOG_URL = (
 INSTALLER_REPO = "JinYushiyuu/Starlight-Translate-Instalador"
 
 # Nomes dos arquivos que você anexa em cada Release do instalador.
-ASSET_WINDOWS = "Starlight-Translate-Instalador-windows-x64.exe"
-ASSET_LINUX = "Starlight-Translate-Instalador-linux-x86_64"
+# O workflow também anexa uma cópia com o nome antigo (Starlight-...), que é o que os
+# instaladores até a 2.4.7 procuram para se atualizar. Não remova essa cópia.
+ASSET_WINDOWS = "Phantasie-Translate-Instalador-windows-x64.exe"
+ASSET_LINUX = "Phantasie-Translate-Instalador-linux-x86_64"
 
-USER_AGENT = "Starlight-Translate-Instalador"
+USER_AGENT = "Phantasie-Translate-Instalador"
 
-APP_TITLE = "Starlight Translate Instalador"
-CREDITS_LINE = "Desenvolvido por Jin_Yushiyuu"
+APP_TITLE = "Instalador Phantasie Translate"
+CREDITS_LINE = "Desenvolvido por Jin_Yushiyuu e Phantasie Translate"
 
 
 def is_configured() -> bool:

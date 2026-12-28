@@ -78,6 +78,45 @@ def test_catalogo_le_gallery_images():
     ]
 
 
+def test_catalogo_le_credits_editing_developer_and_gallery_videos():
+    from starlight import catalog
+
+    data = {"games": [{
+        "id": "kh", "name": "KH",
+        "credits": {
+            "translation": ["Pessoa tradutora"],
+            "editing": ["Pessoa revisora"],
+            "developer": ["Estúdio"],
+        },
+        "gallery_videos": [" https://www.youtube.com/watch?v=video ", ""],
+    }]}
+    game = catalog.parse(data, "teste").games[0]
+    assert game.credits_translation == ["Pessoa tradutora"]
+    assert game.credits_editing == ["Pessoa revisora"]
+    assert game.credits_developer == ["Estúdio"]
+    assert game.has_credits
+    assert game.gallery_videos == ["https://www.youtube.com/watch?v=video"]
+
+
+def test_manifesto_importa_midia_e_percentuais_publicados():
+    from starlight import catalog
+
+    cat = catalog.load_bundled()
+    chain_of_memories = cat.game("kh-com-gba")
+    persona4 = cat.game("persona-4-golden")
+    assert chain_of_memories is not None and persona4 is not None
+    assert chain_of_memories.pct_translated == 1
+    assert chain_of_memories.pct_reviewed == 1
+    assert len(chain_of_memories.gallery_images) == 6
+    assert chain_of_memories.gallery_videos == [
+        "https://www.youtube.com/watch?v=mbZIIWb3okM"
+    ]
+    assert persona4.pct_reviewed == 0.25
+    assert persona4.credits_editing == [
+        "Bruno \"ShadicDzn\" Luiz", "Uão", "Jau", "8Giga"
+    ]
+
+
 def test_avif_e_convertido_para_png():
     import io
 

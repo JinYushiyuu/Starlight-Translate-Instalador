@@ -8,6 +8,7 @@ from urllib.parse import quote, urljoin, urlsplit
 import requests
 
 
+# O js/dados.js só existe no site da Starlight; o da Phantasie responde com HTML.
 SITE_BASE = "https://starlight-translate.com.br/"
 DATA_JS_URL = urljoin(SITE_BASE, "js/dados.js")
 PHANTASIE_CONFIG_URL = "https://media.phantasietranslate.com.br/snapshots/site-config-public.json"
@@ -198,7 +199,7 @@ def _extract_images(source: str) -> list[str]:
     return images
 
 
-def get_phantasie_images(slug: str) -> list[str]:
+def get_phantasie_media(slug: str) -> tuple[list[str], list[str]]:
     response = requests.get(PHANTASIE_CONFIG_URL, timeout=TIMEOUT)
     response.raise_for_status()
     config = response.json()["config"]
@@ -212,15 +213,31 @@ def get_phantasie_images(slug: str) -> list[str]:
         if item is None:
             continue
         edition = next((entry for entry in item.get("collection", []) if entry.get("media")), item)
-        return [
-            safe_url(url)
-            for url in edition.get("media", [])
-            if isinstance(url, str)
-            and urlsplit(url).scheme == "https"
-            and urlsplit(url).hostname in ("media.phantasietranslate.com.br", "starlight-translate.com.br")
-            and urlsplit(url).path.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif"))
-        ]
-    return []
+        images, videos = [], []
+        for url in edition.get("media", []):
+            if not isinstance(url, str):
+                continue
+            parsed = urlsplit(url)
+            if parsed.scheme != "https":
+                continue
+            if parsed.hostname in ("youtube.com", "www.youtube.com", "youtu.be", "www.youtu.be"):
+                parsed_query = dict(
+                    part.split("=", 1) for part in parsed.query.split("&") if "=" in part
+                )
+                video_id = parsed_query.get("v", "") if parsed.hostname in ("youtube.com", "www.youtube.com") else parsed.path.strip("/")
+                if not video_id:
+                    continue
+                video = f"https://www.youtube.com/watch?v={quote(video_id, safe='')}"
+                if video not in videos:
+                    videos.append(video)
+            elif parsed.hostname in ("media.phantasietranslate.com.br", "starlight-translate.com.br") and parsed.path.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif")):
+                images.append(safe_url(url))
+        return images, videos
+    return [], []
+
+
+def get_phantasie_images(slug: str) -> list[str]:
+    return get_phantasie_media(slug)[0]
 
 
 def get_project(slug: str) -> dict | None:

@@ -11,12 +11,13 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 PySide6 = pytest.importorskip("PySide6")
-from PySide6.QtCore import QEventLoop, QTimer
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtCore import QEventLoop, Qt, QTimer
+from PySide6.QtGui import QDesktopServices, QFontDatabase, QMovie
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QTabWidget
 
-from starlight import catalog, installer, state
-from starlight.ui import style
-from starlight.ui.main_window import MainWindow, compute_action, pending_updates
+from starlight import __version__, catalog, installer, state
+from starlight.ui import main_window, style
+from starlight.ui.main_window import BannerWidget, MainWindow, compute_action, pending_updates
 
 
 def zbytes(files):
@@ -30,6 +31,10 @@ def zbytes(files):
 @pytest.fixture(scope="module")
 def app():
     a = QApplication.instance() or QApplication([])
+    if os.name == "nt":
+        windows_font = Path(os.environ.get("WINDIR", "C:\\Windows")) / "Fonts" / "segoeui.ttf"
+        if windows_font.exists():
+            QFontDatabase.addApplicationFont(str(windows_font))
     a.setStyleSheet(style.QSS)
     return a
 
@@ -157,6 +162,164 @@ def test_render_screenshots(env, tmp_path):
     out.mkdir(exist_ok=True, parents=True)
     w.grab().save(str(out / "p5r.png"))
     assert (out / "p5r.png").stat().st_size > 5000
+
+
+def test_catalog_project_icon_displays_over_banner(app):
+    cat = catalog.parse({"schema": 1, "games": [{
+        "id": "test-icon",
+        "name": "Projeto com logo",
+        "project_icon": "img/icon-projects/Ryza_1.png",
+    }]})
+    w = MainWindow(cat)
+    try:
+        assert not w.banner.project_icon.isHidden()
+        pixmap = w.banner.project_icon.pixmap()
+        assert not pixmap.isNull()
+        assert pixmap.width() <= 330 and pixmap.height() <= 130
+    finally:
+        w.close()
+
+
+def test_animated_banner_plays_and_static_replacement_stops_it(app):
+    path = catalog.local_image("img/banner/phantasie-catalog/atelier-ryza-2.gif")
+    assert path is not None
+    banner = BannerWidget()
+    banner.set_banner(style.load_pixmap(path), animation_path=path)
+    app.processEvents()
+    assert banner._movie is not None
+    assert banner._movie.frameCount() > 1
+    assert banner._movie.state() == QMovie.Running
+
+    static_path = catalog.local_image("img/banner/phantasie-catalog/atelier-ryza-1.webp")
+    assert static_path is not None
+    banner.set_banner(style.load_pixmap(static_path), animation_path=static_path)
+    assert banner._movie is None
+
+
+def test_gallery_video_and_technical_credits_display(app, monkeypatch):
+    cat = catalog.parse({"schema": 1, "games": [{
+        "id": "kh", "name": "Kingdom Hearts",
+        "credits": {
+            "editing": ["Pessoa revisora"],
+            "developer": ["Estúdio"],
+        },
+        "gallery_videos": ["https://www.youtube.com/watch?v=video"],
+    }]})
+    opened = []
+    monkeypatch.setattr(
+        QDesktopServices,
+        "openUrl",
+        lambda url: opened.append(url.toString()) or True,
+    )
+    monkeypatch.setattr(
+        main_window,
+        "run_task",
+        lambda work, on_done, on_fail: on_done(work(lambda _: None)),
+    )
+    w = MainWindow(cat)
+    try:
+        assert len(w._gallery_video_buttons) == 1
+        assert w._cr_labels["ed"][1].text() == "Pessoa revisora"
+        assert w._cr_labels["dv"][1].text() == "Estúdio"
+        w._gallery_video_buttons[0].click()
+        assert opened == ["https://www.youtube.com/watch?v=video"]
+        assert "1 vídeo" in w.gallery_status.text()
+    finally:
+        w.close()
+
+
+def test_catalog_search_and_sort_keep_game_selection_in_sync(app):
+    cat = catalog.parse({"schema": 1, "games": [
+        {
+            "id": "zeta",
+            "name": "Zeta",
+            "default_version": "v1",
+            "versions": [{"id": "v1", "label": "V1", "version": "1", "size": 500}],
+        },
+        {
+            "id": "alpha",
+            "name": "Alpha",
+            "default_version": "v1",
+            "versions": [{"id": "v1", "label": "V1", "version": "1", "size": 100}],
+        },
+        {
+            "id": "beta",
+            "name": "Beta",
+            "default_version": "v1",
+            "versions": [{"id": "v1", "label": "V1", "version": "1"}],
+        },
+    ]})
+    w = MainWindow(cat)
+    try:
+        assert [w.list.item(i).text() for i in range(w.list.count())] == ["Zeta", "Alpha", "Beta"]
+
+        next(action for action in w.sort_menu.actions() if action.text() == "Nome: A-Z").trigger()
+        assert [w.list.item(i).text() for i in range(w.list.count())] == ["Alpha", "Beta", "Zeta"]
+        assert w._current_game.id == "zeta"
+
+        w.search_input.setText("bEt")
+        assert [w.list.item(i).text() for i in range(w.list.count())] == ["Beta"]
+        assert w._current_game.id == "beta"
+
+        w.search_input.clear()
+        next(action for action in w.sort_menu.actions() if action.text() == "Download: menor primeiro").trigger()
+        assert [w.list.item(i).text() for i in range(w.list.count())] == ["Alpha", "Zeta", "Beta"]
+    finally:
+        w.close()
+
+
+def test_collection_selector_switches_the_active_game(app):
+    cat = catalog.parse({"schema": 1, "games": [
+        {
+            "id": "pokemon-omega-ruby",
+            "name": "Pokémon Omega Ruby",
+            "collection": {"id": "pokemon-xy", "name": "Pokémon XY"},
+            "description": "Omega Ruby",
+        },
+        {
+            "id": "pokemon-alpha-sapphire",
+            "name": "Pokémon Alpha Sapphire",
+            "collection": {"id": "pokemon-xy", "name": "Pokémon XY"},
+            "description": "Alpha Sapphire",
+        },
+    ]})
+    w = MainWindow(cat)
+    try:
+        assert w.list.count() == 1
+        assert w.list.item(0).text() == "Pokémon XY"
+        assert w.collection_picker.isVisibleTo(w)
+        assert w.collection_combo.count() == 2
+        assert w._current_game.id == "pokemon-omega-ruby"
+
+        w.collection_combo.setCurrentIndex(
+            w.collection_combo.findData("pokemon-alpha-sapphire")
+        )
+
+        assert w._current_game.id == "pokemon-alpha-sapphire"
+        assert w.lbl_title.text() == "Pokémon Alpha Sapphire"
+        assert w.lbl_desc.text() == "Alpha Sapphire"
+    finally:
+        w.close()
+
+
+def test_phantasie_visual_system_is_responsive_and_keyboard_accessible(env, app):
+    w, _, _, _, _ = env
+    w.resize(900, 640)
+    w.show()
+    app.processEvents()
+
+    assert w.windowTitle().startswith("Phantasie Translate")
+    assert w.minimumWidth() == 900
+    assert w.findChild(QLabel, "phantasieBrand") is not None
+    assert w.findChild(QTabWidget) is None
+    assert w.footer_identity.text() == f"Phantasie Translate • v{__version__}"
+    assert w.footer_avatar.pixmap() is not None and not w.footer_avatar.pixmap().isNull()
+    assert w.btn_cfg.accessibleName() == "Abrir configurações"
+    assert w.btn_cfg.text() == "Configurações"
+    assert w.btn_redo.text() == "Reparar"
+    assert w.btn_cfg.focusPolicy() != Qt.NoFocus
+    assert w.drawer._cards["v2"].focusPolicy() != Qt.NoFocus
+    assert "QPushButton:focus" in style.QSS and "QComboBox:focus" in style.QSS
 
 
 def _opts_env(env):

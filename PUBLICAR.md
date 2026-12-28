@@ -11,10 +11,10 @@ O GitHub compila os programas de Windows e Linux de graça. Você só usa o nave
 ## Lançar o instalador (primeira vez e a cada versão nova)
 1. Em `starlight/__init__.py`, ajuste `__version__` (ex.: `"2.0.0"`).
 2. No repositório: **Releases → Draft a new release**. Em *Choose a tag*, digite `v2.0.0` (mesmo número) → **Create new tag** → **Publish release**.
-3. Aguarde uns 10 minutos (aba **Actions** mostra o progresso). Os dois arquivos aparecem sozinhos no Release.
+3. Aguarde uns 10 minutos (aba **Actions** mostra o progresso). Os arquivos de Windows e Linux aparecem sozinhos no Release (há também cópias com o nome antigo `Starlight-...`: não apague, os instaladores antigos se atualizam por elas).
 4. Pronto: o link para os usuários é sempre o mesmo, e aponta para a versão mais nova:
-   - `https://github.com/SEU-USUARIO/Starlight-Translate-Instalador/releases/latest/download/Starlight-Translate-Instalador-windows-x64.exe`
-   - `https://github.com/SEU-USUARIO/Starlight-Translate-Instalador/releases/latest/download/Starlight-Translate-Instalador-linux-x86_64`
+   - `https://github.com/SEU-USUARIO/Starlight-Translate-Instalador/releases/latest/download/Phantasie-Translate-Instalador-windows-x64.exe`
+   - `https://github.com/SEU-USUARIO/Starlight-Translate-Instalador/releases/latest/download/Phantasie-Translate-Instalador-linux-x86_64`
 
 Quem já usa o instalador recebe a versão nova automaticamente.
 

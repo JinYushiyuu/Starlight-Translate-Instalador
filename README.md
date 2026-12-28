@@ -1,4 +1,4 @@
-# ✨ Starlight Translate Instalador ✨
+# ✨ Phantasie Translate Instalador ✨
 
 Instale e atualize suas traduções favoritas de forma simples, sem precisar lidar com comandos complicados!
 
@@ -15,7 +15,7 @@ Instale e atualize suas traduções favoritas de forma simples, sem precisar lid
 
 ### 🪟 Windows
 
-Execute o arquivo `.exe` baixado. Se aparecer um aviso de segurança, confirme que o arquivo veio da fonte oficial da Starlight Translate antes de prosseguir.
+Execute o arquivo `.exe` baixado. Se aparecer um aviso de segurança, confirme que o arquivo veio da fonte oficial da Phantasie Translate antes de prosseguir.
 
 ### 🐧 Linux
 
@@ -24,22 +24,32 @@ Após baixar o instalador, abra o terminal na pasta onde o arquivo foi baixado e
 **Dê permissão de execução:**
 
 ```bash
-chmod +x Starlight-Translate-Instalador-linux-x86_64
+chmod +x Phantasie-Translate-Instalador-linux-x86_64
 ```
 
 Depois, execute o instalador com um duplo clique, se seu ambiente permitir, ou pelo terminal:
 
 ```bash
-./Starlight-Translate-Instalador-linux-x86_64
+./Phantasie-Translate-Instalador-linux-x86_64
 ```
 
 ⭐ **Dica:** se o arquivo estiver em outra pasta, navegue até ela pelo terminal antes de executar os comandos.
 
 ---
 
+## 👀 Visualizar mudanças no código (Windows)
+
+Para testar as mudanças feitas no código sem recompilar o `.exe`, abra o arquivo `Executar-Desenvolvimento.bat` na pasta do projeto. Na primeira vez, ele cria um ambiente Python local e instala as dependências; depois, abre a versão atual do código.
+
+Se quiser um atalho na área de trabalho, clique com o botão direito em `Executar-Desenvolvimento.bat`, escolha **Mostrar mais opções → Criar atalho** e mova o atalho para a área de trabalho.
+
+Esse modo serve para testar alterações durante o desenvolvimento. Para gerar o instalador `.exe` distribuível, use `Compilar-Windows.bat`.
+
+---
+
 ## 🎮 Como instalar uma tradução
 
-1. Abra o **Starlight Translate Instalador**.
+1. Abra o **Phantasie Translate Instalador**.
 2. Escolha o jogo desejado na lista.
 3. Selecione a versão da tradução disponível.
 4. Escolha a pasta onde o jogo está instalado, caso ela não seja detectada automaticamente.
@@ -84,8 +94,8 @@ Se um jogo não aparecer ou ocorrer algum erro:
 
 ## 💖 Sobre o projeto
 
-O **Starlight Translate** tem como objetivo facilitar o acesso às traduções de jogos, tornando a instalação mais prática para todos.
+O **Phantasie Translate** tem como objetivo facilitar o acesso às traduções de jogos, tornando a instalação mais prática para todos.
 
 ✨ Obrigado por apoiar e utilizar as traduções!
 
-**Starlight Translate — tornando os jogos mais acessíveis para a comunidade.**
+**Phantasie Translate — tornando os jogos mais acessíveis para a comunidade.**

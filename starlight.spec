@@ -1,10 +1,10 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Gera 1 arquivo único:  dist/Starlight-Translate-Instalador-<windows-x64|linux-x86_64>[.exe]
+# Gera 1 arquivo único:  dist/Phantasie-Translate-Instalador-<windows-x64|linux-x86_64>[.exe]
 #   pyinstaller --noconfirm starlight.spec
 import sys
 
 IS_WIN = sys.platform.startswith("win")
-NAME = "Starlight-Translate-Instalador-" + ("windows-x64" if IS_WIN else "linux-x86_64")
+NAME = "Phantasie-Translate-Instalador-" + ("windows-x64" if IS_WIN else "linux-x86_64")
 
 a = Analysis(
     ["main.py"],
@@ -21,6 +21,6 @@ exe = EXE(
     [],
     name=NAME,
     console=False,
-    icon="img/icon-app/Sophie.ico" if IS_WIN else None,
+    icon="img/icon-app/Phantasie.ico" if IS_WIN else None,
     upx=False,
 )

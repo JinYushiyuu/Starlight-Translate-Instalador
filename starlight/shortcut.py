@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import paths
 
-NAME = "Starlight Translate"
+NAME = "Phantasie Translate"
 
 
 def can_offer() -> bool:
@@ -36,9 +36,9 @@ def _linux(exe: Path) -> list[str]:
     except OSError:
         pass
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    icon_dst = data / "icons" / "starlight-translate.png"
+    icon_dst = data / "icons" / "phantasie-translate.png"
     icon_dst.parent.mkdir(parents=True, exist_ok=True)
-    src = paths.resource("img/icon-app/Sophie.png")
+    src = paths.resource("img/icon-app/Phantasie.png")
     if src.exists():
         shutil.copyfile(src, icon_dst)
     content = (
@@ -47,10 +47,10 @@ def _linux(exe: Path) -> list[str]:
         f'Exec="{exe}"\nIcon={icon_dst}\nTerminal=false\nCategories=Game;Utility;\n'
     )
     out: list[str] = []
-    targets = [data / "applications" / "starlight-translate.desktop"]
+    targets = [data / "applications" / "phantasie-translate.desktop"]
     desktop = Path.home() / "Desktop"
     if desktop.is_dir():
-        targets.append(desktop / "starlight-translate.desktop")
+        targets.append(desktop / "phantasie-translate.desktop")
     for t in targets:
         t.parent.mkdir(parents=True, exist_ok=True)
         t.write_text(content, encoding="utf-8")

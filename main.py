@@ -1,4 +1,4 @@
-"""Ponto de entrada do Starlight Translate Instalador (Windows e Linux)."""
+"""Ponto de entrada do Instalador Phantasie Translate (Windows e Linux)."""
 from __future__ import annotations
 
 import sys
@@ -21,13 +21,14 @@ def _should_check_installer_update() -> bool:
 
 
 def main() -> int:
+    paths.migrate_legacy_config()
     selfupdate.cleanup_leftovers()
     app = QApplication(sys.argv)
     app.setApplicationName(app_config.APP_TITLE)
-    app.setStyleSheet(style.QSS)
-    icon = paths.resource("img/icon-app/Sophie.png")
+    style.apply_settings(state.load_settings(), app)
+    icon = paths.resource("img/icon-app/Phantasie.png")
     if not icon.exists():
-        icon = paths.resource("img/icon-app/Sophie.ico")
+        icon = paths.resource("img/icon-app/Phantasie.ico")
     if icon.exists():
         app.setWindowIcon(QIcon(str(icon)))
 

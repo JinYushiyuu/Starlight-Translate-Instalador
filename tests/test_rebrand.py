@@ -35,9 +35,9 @@ def test_sem_pasta_antiga_nao_faz_nada(tmp_path, monkeypatch):
     assert paths.migrate_legacy_config() == []
 
 
-def test_release_publica_nome_novo_e_antigo():
+def test_release_publica_so_o_instalador_da_phantasie():
     workflow = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
     for asset in (app_config.ASSET_WINDOWS, app_config.ASSET_LINUX):
         assert asset.startswith("Phantasie-")
         assert f"asset: {asset}" in workflow
-        assert f"legacy: {asset.replace('Phantasie-', 'Starlight-')}" in workflow
+    assert "Starlight-Translate-Instalador" not in workflow

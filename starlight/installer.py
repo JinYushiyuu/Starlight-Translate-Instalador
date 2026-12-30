@@ -31,6 +31,7 @@ from .fsutil import is_inside, norm_rel, remove_empty_dirs, resolve_ci, rmtree_f
 BACKUP_DIR = "Starlight_Backup"
 RECORD_NAME = "install.json"
 FILES_SUBDIR = "files"
+KONOSUBA_ID = "konosuba-god-s-blessing-on-this-wonderful-world-love-for-the"
 
 ProgressCb = Callable[[int, int, str], None]
 
@@ -130,7 +131,19 @@ def install(
             for m in zf.infolist():
                 if m.is_dir():
                     continue
-                dest = resolve_ci(game_dir, norm_rel(m.filename))
+                path = norm_rel(m.filename)
+                if game_id in {"super-neptunia-rpg", KONOSUBA_ID}:
+                    if path.casefold() == "leia-me.txt":
+                        continue
+                if game_id == KONOSUBA_ID:
+                    folder, _, name = path.partition("/")
+                    if folder.casefold() == "ultrawide (opcional)":
+                        if (options or {}).get("ultrawide") != "on":
+                            continue
+                        if name.casefold() not in {"dxgi.dll", "konosubaultrawide.ini"}:
+                            continue
+                        path = name
+                dest = resolve_ci(game_dir, path)
                 if not is_inside(game_dir, dest):
                     raise InstallError(f"Pacote inseguro (caminho fora da pasta do jogo): {m.filename}")
                 rel = dest.relative_to(game_dir).as_posix()

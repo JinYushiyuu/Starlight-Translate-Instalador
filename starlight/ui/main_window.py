@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QRect, QRectF, QSize, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QActionGroup, QColor, QDesktopServices, QFont, QIcon, QLinearGradient, QMovie, QPainter, QPainterPath, QPixmap
+from PySide6.QtGui import QActionGroup, QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QLinearGradient, QMovie, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget,
@@ -119,8 +119,24 @@ def pending_updates(cat: Catalog) -> list[tuple[Game, Version]]:
 class GameDelegate(QStyledItemDelegate):
     H = 72
 
+    @staticmethod
+    def _title_font(option):
+        font = QFont(option.font)
+        font.setPointSizeF(9.5)
+        return font
+
+    @staticmethod
+    def _title_rect(rect, index):
+        right_pad = 44 if index.data(ROLE_BADGE) else 12
+        return rect.adjusted(58, 8, -right_pad, -8)
+
     def sizeHint(self, option, index):
-        return QSize(option.rect.width(), self.H)
+        view = self.parent()
+        width = view.viewport().width() - 2 * view.spacing()
+        rect = self._title_rect(QRect(0, 0, width, self.H), index)
+        metrics = QFontMetrics(self._title_font(option))
+        bounds = metrics.boundingRect(rect, Qt.TextWordWrap, index.data(Qt.DisplayRole))
+        return QSize(width, max(self.H, bounds.height() + 16))
 
     def paint(self, p: QPainter, option, index):
         p.save()
@@ -152,13 +168,13 @@ class GameDelegate(QStyledItemDelegate):
             p.setFont(sf)
             p.drawText(star, Qt.AlignCenter, "★")
         badge = index.data(ROLE_BADGE) or ""
-        right_pad = 44 if badge else 12
-        text_rect = QRect(r.left() + 58, r.top(), r.width() - 58 - right_pad, r.height())
+        text_rect = self._title_rect(r, index)
         p.setPen(QColor(style.TEXT if (selected or hover) else style.MUTED))
-        f = QFont(option.font)
-        f.setPointSizeF(9.5)
-        p.setFont(f)
+        p.setFont(self._title_font(option))
+        p.save()
+        p.setClipRect(text_rect, Qt.IntersectClip)
         p.drawText(text_rect, Qt.AlignVCenter | Qt.TextWordWrap, index.data(Qt.DisplayRole))
+        p.restore()
         if badge:
             color = {"update": style.ORANGE, "installed": style.GREEN}.get(badge, style.CARD_HOVER)
             sym = {"update": "UPD", "installed": "OK"}.get(badge, "")
@@ -621,6 +637,7 @@ class MainWindow(QWidget):
 
         self.list = QListWidget()
         self.list.setItemDelegate(GameDelegate(self.list))
+        self.list.setResizeMode(QListWidget.Adjust)
         self.list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.list.setMouseTracking(True)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)

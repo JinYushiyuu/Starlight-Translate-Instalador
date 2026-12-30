@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "min_installer": "2.0.0",
   "games": [
     {
@@ -904,11 +904,13 @@
         "color": "#2ecc71"
       },
       "progress": {
-        "translated": 10.0,
+        "translated": 1.0,
         "reviewed": 0.0
       },
       "required_files": [
-        ".exe"
+        "Game.exe",
+        "Game/Binaries/Win64/Game-Win64-Shipping.exe",
+        "Game/Content/Paks/*.pak"
       ],
       "logo": "",
       "credits": {
@@ -923,11 +925,13 @@
       "versions": [
         {
           "id": "v1",
-          "label": "V1",
-          "version": "1.0",
-          "url": "",
-          "sha256": "",
-          "size": 0,
+          "label": "PC (Steam)",
+          "version": "0.5",
+          "github": "StarlightTranslate/Rune-Factory-Guardians-of-Azuma-Download",
+          "github_asset": "Rune.Factory.Guardians.of.Azuma.PTBR-PC.zip",
+          "url": "https://github.com/StarlightTranslate/Rune-Factory-Guardians-of-Azuma-Download/releases/download/0.5/Rune.Factory.Guardians.of.Azuma.PTBR-PC.zip",
+          "sha256": "20f6402966cc39a9fa1c6407b09a80cc81f9480e8042407f1c04cf664cb4e62d",
+          "size": 3067908,
           "notes": ""
         }
       ],
@@ -1895,63 +1899,157 @@
       "project_icon": "img/icon-projects/phantasie-catalog/reverse-collapse-code-name-bakery.png",
       "description": "Este jogo está no catálogo da Phantasie Translate, mas ainda não possui pacote integrado ao instalador.",
       "status": {
-        "label": "Em tradução",
-        "color": "#e74c3c"
+        "label": "Completa",
+        "color": "#2ecc71"
       },
       "versions": [],
-      "icon": "img/icons/reverse-collapse.png"
+      "icon": "img/icons/reverse-collapse.png",
+      "progress": {
+        "translated": 1.0,
+        "reviewed": 0.0
+      }
     },
     {
       "id": "disgaea-5-complete",
       "name": "Disgaea 5 Complete",
       "banner": "img/banner/phantasie-catalog/disgaea-5-complete.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/disgaea-5-complete.webp",
-      "description": "Este jogo está no catálogo da Phantasie Translate, mas ainda não possui pacote integrado ao instalador.",
+      "description": "Reúna os Overlords e lidere a rebelião de Killia contra Void Dark em batalhas táticas.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
-      "versions": [],
-      "icon": "img/icons/disgaea-5-complete-sgdb.png"
+      "versions": [
+        {
+          "id": "v1",
+          "label": "PC (Steam)",
+          "version": "0.5",
+          "github": "StarlightTranslate/Disgaea-5-Download",
+          "github_asset": "Disgaea.5.PTBR-PC.zip",
+          "url": "https://github.com/StarlightTranslate/Disgaea-5-Download/releases/download/0.5/Disgaea.5.PTBR-PC.zip",
+          "sha256": "f6a65a9ba5efa9a043b0c9c1d2bcd3bf7ddb7b72378730329a51a97e3b9de1c2",
+          "size": 1178594785,
+          "notes": "Selecione Português no lugar de inglês. A tradução usa dxgi.dll para acentos e ultrawide. Confira se já usa essa DLL com ReShade ou Special K."
+        }
+      ],
+      "icon": "img/icons/disgaea-5-complete-sgdb.png",
+      "required_files": [
+        "disgaea5.exe"
+      ],
+      "linux_launch": "WINEDLLOVERRIDES=\"dxgi=n,b\" %command%",
+      "default_version": "v1",
+      "progress": {
+        "reviewed": 0.0,
+        "translated": 1.0
+      }
     },
     {
       "id": "konosuba-god-s-blessing-on-this-wonderful-world-love-for-the",
       "name": "KONOSUBA - God's Blessing on this Wonderful World! Love For These Clothes Of Desire!",
       "banner": "img/banner/phantasie-catalog/konosuba-god-s-blessing-on-this-wonderful-world-love-for-the.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/konosuba-god-s-blessing-on-this-wonderful-world-love-for-the.webp",
-      "description": "Este jogo está no catálogo da Phantasie Translate, mas ainda não possui pacote integrado ao instalador.",
+      "description": "Ajude Kazuma a confeccionar roupas para quebrar uma maldição que mudou a personalidade das suas companheiras.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
-      "versions": [],
-      "icon": "img/icons/konosuba.ico"
+      "versions": [
+        {
+          "id": "v1",
+          "label": "PC (Steam)",
+          "version": "0.5",
+          "github": "StarlightTranslate/KonoSuba-Download",
+          "github_asset": "Konosuba.PTBR-PC.zip",
+          "url": "https://github.com/StarlightTranslate/KonoSuba-Download/releases/download/0.5/Konosuba.PTBR-PC.zip",
+          "sha256": "23b39f47bd93f4499d5222e477b247f72d5f620791de8dc2a452515e3978aa0b",
+          "size": 73074604,
+          "notes": "Selecione inglês no jogo para usar a tradução em português."
+        }
+      ],
+      "icon": "img/icons/konosuba.ico",
+      "required_files": [
+        "KONOSUBA_LFD.exe"
+      ],
+      "options": [
+        {
+          "id": "ultrawide",
+          "type": "checkbox",
+          "label": "Suporte ultrawide",
+          "default": false,
+          "note": "Para telas mais largas que 16:9. No Proton, use WINEDLLOVERRIDES=\"dxgi=n,b\" %command% apenas com esta opção ativada."
+        }
+      ],
+      "default_version": "v1",
+      "progress": {
+        "reviewed": 0.0,
+        "translated": 1.0
+      }
     },
     {
       "id": "hookah-haze",
       "name": "Hookah Haze",
       "banner": "img/banner/phantasie-catalog/hookah-haze.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/hookah-haze.webp",
-      "description": "Este jogo está no catálogo da Phantasie Translate, mas ainda não possui pacote integrado ao instalador.",
+      "description": "Administre um lounge em Akihabara e conheça as histórias de três clientes através das conversas e das misturas que prepara.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
-      "versions": [],
-      "icon": "img/icons/hookah-haze.png"
+      "versions": [
+        {
+          "id": "v1",
+          "label": "PC (Steam)",
+          "version": "0.6",
+          "github": "StarlightTranslate/Hookah-Haze-Download",
+          "github_asset": "Hookah.Haze.PTBR-PC.zip",
+          "url": "https://github.com/StarlightTranslate/Hookah-Haze-Download/releases/download/0.6/Hookah.Haze.PTBR-PC.zip",
+          "sha256": "14252cb4e41f176c2eb16f238b54d892853d9bf8885d75fede5c5afce62abd8d",
+          "size": 93905265,
+          "notes": ""
+        }
+      ],
+      "icon": "img/icons/hookah-haze.png",
+      "required_files": [
+        "HookahHaze.exe"
+      ],
+      "default_version": "v1",
+      "progress": {
+        "reviewed": 0.0,
+        "translated": 1.0
+      }
     },
     {
       "id": "super-neptunia-rpg",
       "name": "Super Neptunia RPG",
       "banner": "img/banner/phantasie-catalog/super-neptunia-rpg.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/super-neptunia-rpg.webp",
-      "description": "Este jogo está no catálogo da Phantasie Translate, mas ainda não possui pacote integrado ao instalador.",
+      "description": "Neptune perdeu a memória e precisa descobrir por que os jogos em 3D são proibidos em Gamindustri.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
-      "versions": [],
-      "icon": "img/icons/super-neptunia-rpg-sgdb.jpg"
+      "versions": [
+        {
+          "id": "v1",
+          "label": "PC (Steam)",
+          "version": "0.5",
+          "github": "StarlightTranslate/Neptunia-RPG-Download",
+          "github_asset": "Neptunia.RPG.PTBR-PC.zip",
+          "url": "https://github.com/StarlightTranslate/Neptunia-RPG-Download/releases/download/0.5/Neptunia.RPG.PTBR-PC.zip",
+          "sha256": "03c88dfaaed81695979cec274f1249fd34c900e35fde771455de1ca103952092",
+          "size": 142341724,
+          "notes": "Selecione inglês no jogo para usar a tradução em português."
+        }
+      ],
+      "icon": "img/icons/super-neptunia-rpg-sgdb.jpg",
+      "required_files": [
+        "SuperNeptuniaRPG.exe"
+      ],
+      "default_version": "v1",
+      "progress": {
+        "reviewed": 0.0,
+        "translated": 1.0
+      }
     }
   ]
 }

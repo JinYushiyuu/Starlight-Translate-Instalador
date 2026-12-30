@@ -55,6 +55,7 @@ def test_comando_linux_de_cada_jogo():
     esperado = {gid: "dxgi" for gid in ("atelier-ryza-1", "atelier-ryza-2", "atelier-ryza-3",
                                         "atelier-sophie-dx", "atelier-sophie-2", "atelier-marie-remake")}
     esperado |= {"trails-in-the-sky-1st-chapter": "xinput1_4", "persona-4-golden": "dinput8"}
+    esperado["disgaea-5-complete"] = "dxgi"
     assert dll == {gid: f'WINEDLLOVERRIDES="{d}=n,b" %command%' for gid, d in esperado.items()}
     assert cat.game("atelier-yumia").linux_launch == cat.game("atelier-resleriana").linux_launch == ""
     assert cat.game("atelier-karia").linux_launch is None

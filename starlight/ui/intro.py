@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 from .. import app_config, paths
 from . import style
 
-SLIDES = ["BR.jpg", "Estelle.jpg", "Rise.png", "Ryza.jpg", "Sophie.jpg"]
+SLIDES = ["BR.jpg", "Estelle.jpg", "Rise.png", "Ryza.jpg", "Sophie.jpg", "haruokumura.jpg"]
 
 
 class IntroWindow(QWidget):

@@ -75,6 +75,7 @@ class Game:
     description: str = ""
     icon: str = ""
     banner: str = ""
+    static_banner: str = ""
     logo: str = ""
     manifest_url: str = ""
     banner_offset: tuple[int, int] = (0, 0)
@@ -246,6 +247,7 @@ def parse(data: dict, source: str = "bundled") -> Catalog:
                 description=str(g.get("description") or ""),
                 icon=str(g.get("icon") or ""),
                 banner=str(g.get("banner") or ""),
+                static_banner=str(g.get("static_banner") or ""),
                 project_icon=str(g.get("project_icon") or ""),
                 logo=str(g.get("logo") or ""),
                 header_logos=list(g.get("header_logos") or []),
@@ -285,7 +287,7 @@ def _cache_file() -> Path:
 
 
 def load_bundled() -> Catalog:
-    data = json.loads(paths.resource("catalog/manifest.json").read_text(encoding="utf-8"))
+    data = json.loads(paths.resource("catalog/manifest.json").read_text(encoding="utf-8-sig"))
     return parse(data, "bundled")
 
 

@@ -17,12 +17,13 @@ from PySide6.QtWidgets import (
     QScrollArea, QSizePolicy, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
 )
 
-from .. import __version__, app_config, catalog, installer, paths, selfupdate, shortcut, state
+from .. import __version__, account, app_config, catalog, installer, paths, selfupdate, shortcut, state
 from ..catalog import Catalog, Game, Option, Version
 from ..download import Downloader, DownloadCancelled, DownloadError, file_sha256
 from .. import project_gallery
 from ..project_gallery import get_project
 from . import style
+from .account_ui import AccountButton, LoginDialog
 from .dialogs import FindGameDialog, SettingsDialog
 from .tasks import run_task
 
@@ -30,6 +31,7 @@ IS_LINUX = sys.platform.startswith("linux")
 
 ROLE_GAME = Qt.UserRole + 1
 ROLE_BADGE = Qt.UserRole + 2
+ROLE_FAVORITE = Qt.UserRole + 3
 
 
 # --------------------------------------------------------------------------- #
@@ -115,7 +117,7 @@ def pending_updates(cat: Catalog) -> list[tuple[Game, Version]]:
 # Widgets
 # --------------------------------------------------------------------------- #
 class GameDelegate(QStyledItemDelegate):
-    H = 56
+    H = 72
 
     def sizeHint(self, option, index):
         return QSize(option.rect.width(), self.H)
@@ -139,6 +141,16 @@ class GameDelegate(QStyledItemDelegate):
         icon = index.data(Qt.DecorationRole)
         if isinstance(icon, QIcon):
             icon.paint(p, QRect(r.left() + 14, r.top() + (r.height() - 32) // 2, 32, 32))
+        if index.data(ROLE_FAVORITE):
+            star = QRectF(r.left() + 35, r.top() + r.height() / 2 + 3, 17, 17)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(style.SIDEBAR))
+            p.drawEllipse(star)
+            p.setPen(QColor(style.ACCENT))
+            sf = QFont(option.font)
+            sf.setPixelSize(13)
+            p.setFont(sf)
+            p.drawText(star, Qt.AlignCenter, "★")
         badge = index.data(ROLE_BADGE) or ""
         right_pad = 44 if badge else 12
         text_rect = QRect(r.left() + 58, r.top(), r.width() - 58 - right_pad, r.height())
@@ -543,10 +555,12 @@ class MainWindow(QWidget):
             f"QFrame#brandHeader {{ background: {style.SIDEBAR}; border-bottom: 1px solid #242529; }}"
         )
         brand_layout = QVBoxLayout(brand)
-        brand_layout.setContentsMargins(18, 16, 18, 13)
+        brand_layout.setContentsMargins(24, 16, 18, 13)
         brand_layout.setSpacing(8)
         brand_row = QHBoxLayout()
         brand_row.setSpacing(10)
+        brand_row.setAlignment(Qt.AlignCenter)
+        brand_row.setContentsMargins(12, 0, 0, 0)
         brand_logo = QLabel()
         brand_logo.setObjectName("phantasieBrand")
         brand_logo.setAccessibleName("Phantasie Translate")
@@ -559,8 +573,10 @@ class MainWindow(QWidget):
             brand_logo.setText("PHANTASIE")
             brand_logo.setStyleSheet(f"color: {style.ACCENT}; font-size: 18px; font-weight: 800;")
         brand_row.addWidget(brand_logo)
+        brand_row.addStretch(1)
         brand_layout.addLayout(brand_row)
         catalog_label = QLabel("CATÁLOGO DE TRADUÇÕES")
+        catalog_label.setAlignment(Qt.AlignCenter)
         catalog_label.setStyleSheet(f"color: {style.MUTED}; font-size: 10px; font-weight: 700; letter-spacing: 1px;")
         brand_layout.addWidget(catalog_label)
         sl.addWidget(brand)
@@ -596,6 +612,10 @@ class MainWindow(QWidget):
             action.triggered.connect(
                 lambda _checked=False, value=sort_key: self._set_catalog_sort(value)
             )
+        self.sort_menu.addSeparator()
+        self.favorites_action = self.sort_menu.addAction("Só favoritos")
+        self.favorites_action.setCheckable(True)
+        self.favorites_action.toggled.connect(lambda _on: self._apply_catalog_filters())
         filter_row.addWidget(self.filter_button)
         sl.addLayout(filter_row)
 
@@ -641,7 +661,22 @@ class MainWindow(QWidget):
         self.btn_cfg.setToolTip("Abrir configurações")
         self.btn_cfg.clicked.connect(self._open_settings)
         foot.addWidget(self.btn_all)
-        foot.addWidget(self.btn_cfg)
+        self._account = account.get_client()
+        self._favorites: set[str] = set()
+        self.btn_account = AccountButton()
+        self.btn_account.clicked.connect(self._on_account_click)
+        self.account_menu = QMenu(self)
+        self.account_name = self.account_menu.addAction("")
+        self.account_name.setEnabled(False)
+        self.account_menu.addSeparator()
+        self.account_menu.addAction(self.favorites_action)
+        self.account_menu.addAction("Atualizar favoritos").triggered.connect(lambda: self._load_account(notify=True))
+        self.account_menu.addAction("Sair da conta").triggered.connect(self._logout)
+        config_row = QHBoxLayout()
+        config_row.setSpacing(8)
+        config_row.addWidget(self.btn_account)
+        config_row.addWidget(self.btn_cfg, 1)
+        foot.addLayout(config_row)
         sl.addWidget(footer)
         body.addWidget(side)
 
@@ -891,6 +926,7 @@ class MainWindow(QWidget):
         self._outdated_installer = bool(cat.min_installer and selfupdate.is_newer(cat.min_installer))
         if self._outdated_installer:
             self._show_notice("Este instalador é antigo demais para as traduções mais novas. Atualize para continuar instalando.", bool(self._update_info))
+        self._sync_favorites_action()
         self._apply_catalog_filters(keep_game_id=keep)
         self._fetch_remote_images()
 
@@ -911,6 +947,8 @@ class MainWindow(QWidget):
                 *(member.name for member in members),
             ))
         ]
+        if self.favorites_action.isChecked():
+            groups = [(game, members) for game, members in groups if self._has_favorite(members)]
         if self._catalog_sort in ("name-asc", "name-desc"):
             groups.sort(
                 key=lambda group: (group[0].collection_name if len(group[1]) > 1 else group[0].name).casefold(),
@@ -939,6 +977,9 @@ class MainWindow(QWidget):
                 game.collection_name if len(members) > 1 else game.name
             )
             item.setData(ROLE_GAME, game.id)
+            if self._has_favorite(members):
+                item.setData(ROLE_FAVORITE, True)
+                item.setToolTip("Está nos seus favoritos")
             item.setIcon(QIcon(style.rounded_icon(style.load_pixmap(catalog.local_image(game.icon)), 32)))
             self.list.addItem(item)
         self.list.blockSignals(False)
@@ -1130,7 +1171,7 @@ class MainWindow(QWidget):
                     videos.extend(url for url in phantasie_videos if url not in videos)
                 except (OSError, ValueError, KeyError, TypeError, AttributeError):
                     return game.id, [], videos, "Não foi possível consultar a prévia da Phantasie Translate."
-                reason = "A prévia da Phantasie Translate está sem imagens."
+                reason = "A prévia da Phantasie Translate está sem imagens ou vídeos."
             elif not slug:
                 urls, reason = [], ""
             else:
@@ -1304,8 +1345,11 @@ class MainWindow(QWidget):
         self._load_project_gallery(g)
         self.banner.tag.setText(g.status_label)
         self.banner.tag.setStyleSheet(f"background: {g.status_color}; color: white; font-size: 12px; font-weight: 700; border-radius: 12px; padding: 5px 12px;")
-        banner_path = catalog.local_image(g.banner)
-        self.banner.set_banner(style.load_pixmap(banner_path), g.banner_offset, banner_path)
+        reduce_motion = bool(state.load_settings().get("reduce_motion", False))
+        banner_ref = g.static_banner if reduce_motion and g.static_banner else g.banner
+        banner_path = catalog.local_image(banner_ref)
+        animation_path = None if reduce_motion else banner_path
+        self.banner.set_banner(style.load_pixmap(banner_path), g.banner_offset, animation_path)
         self.banner.set_project_icon(style.load_pixmap(catalog.local_image(g.project_icon)))
 
         while self.header_logos.count():
@@ -1611,6 +1655,64 @@ class MainWindow(QWidget):
                 self._current_version_id = rec.get("version_id", self._current_version_id)
             self._show_game(self._current_game)
 
+    # -- conta Phantasie (opcional) -------------------------------------------- #
+    def _has_favorite(self, members: list[Game]) -> bool:
+        return bool(self._favorites) and any(
+            account.is_favorite(g.id, g.phantasie_slug, self._favorites) for g in members
+        )
+
+    def _sync_favorites_action(self) -> None:
+        count = sum(self._has_favorite(members) for _game, members in self._catalog_groups())
+        self.favorites_action.setText(f"Só favoritos ({count})" if self._account.user else "Só favoritos (entre na conta)")
+        self.favorites_action.setEnabled(count > 0)
+        if not count and self.favorites_action.isChecked():
+            self.favorites_action.setChecked(False)
+
+    def _set_account(self, user: Optional[dict], favorites=(), image: bytes = b"") -> None:
+        self._favorites = set(favorites) if user else set()
+        self.btn_account.set_user(user, image)
+        self.account_name.setText((user or {}).get("username", "").replace("&", "&&"))
+        self._sync_favorites_action()
+        self._apply_catalog_filters()
+
+    def _load_account(self, restore: bool = False, notify: bool = False) -> None:
+        """Busca favoritos e foto em segundo plano; falha aqui nunca atrapalha o instalador."""
+        client = self._account
+
+        def work(_emit):
+            user = client.restore() if restore else client.user
+            if not user:
+                return None, [], b"", ""
+            try:
+                favorites, problem = client.favorites(), ""
+            except account.AccountError as e:
+                favorites, problem = None, str(e)
+            return client.user, favorites, client.avatar_bytes(), problem
+
+        def done(result) -> None:
+            user, favorites, image, problem = result
+            if user is not client.user:  # saiu ou trocou de conta enquanto carregava
+                return
+            self._set_account(user, self._favorites if favorites is None else favorites, image)
+            if problem and notify:
+                QMessageBox.warning(self, "Conta Phantasie", problem)
+
+        run_task(work, on_done=done)
+
+    def _on_account_click(self) -> None:
+        if self._account.user:
+            self.account_menu.popup(self.btn_account.mapToGlobal(self.btn_account.rect().topLeft()))
+        elif LoginDialog(self._account, self).exec() == QDialog.Accepted:
+            self._set_account(self._account.user)
+            self._load_account(notify=True)
+
+    def _logout(self) -> None:
+        run_task(
+            lambda _emit: self._account.logout(),
+            on_done=lambda _r: self._set_account(None),
+            on_fail=lambda _e: self._set_account(None),
+        )
+
     # -- atualizações --------------------------------------------------------- #
     def offer_shortcut(self) -> None:
         """Na primeira abertura (só no executável), oferece criar atalho."""
@@ -1625,6 +1727,8 @@ class MainWindow(QWidget):
                 QMessageBox.information(self, "Atalho", "Não consegui criar o atalho, mas você pode continuar usando o arquivo baixado normalmente.")
 
     def start_background_checks(self) -> None:
+        if self._account.has_saved_session():
+            self._load_account(restore=True)
         s = state.load_settings()
         if s.get("check_installer_updates", True):
             run_task(lambda _e: selfupdate.check(), on_done=self._on_installer_update)

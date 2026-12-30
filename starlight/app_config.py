@@ -20,8 +20,7 @@ CATALOG_URL = (
 INSTALLER_REPO = "JinYushiyuu/Starlight-Translate-Instalador"
 
 # Nomes dos arquivos que você anexa em cada Release do instalador.
-# O workflow também anexa uma cópia com o nome antigo (Starlight-...), que é o que os
-# instaladores até a 2.4.7 procuram para se atualizar. Não remova essa cópia.
+# Instaladores até a 2.4.7 procuram o nome antigo (Starlight-...) e não acham estes.
 ASSET_WINDOWS = "Phantasie-Translate-Instalador-windows-x64.exe"
 ASSET_LINUX = "Phantasie-Translate-Instalador-linux-x86_64"
 

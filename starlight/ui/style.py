@@ -104,6 +104,11 @@ QComboBox:focus {{ border: 2px solid {ACCENT}; }}
 QComboBox::drop-down {{ border: none; width: 22px; }}
 QComboBox QAbstractItemView {{ background: {PANEL}; color: {TEXT}; selection-background-color: {CARD_SELECTED}; border: 1px solid #3a3b40; outline: none; }}
 QComboBox QAbstractItemView::item:selected {{ color: {ACCENT}; }}
+QMenu {{ background: {PANEL}; color: {TEXT}; border: 1px solid #3a3b40; padding: 5px; }}
+QMenu::item {{ padding: 7px 24px 7px 26px; border-radius: 4px; }}
+QMenu::item:selected {{ background: {CARD_SELECTED}; color: {ACCENT}; }}
+QMenu::item:disabled {{ color: {MUTED}; }}
+QMenu::separator {{ height: 1px; background: #3a3b40; margin: 5px 4px; }}
 QTabWidget::pane {{ background: {BG}; border: none; }}
 QTabBar::tab {{ background: {CARD}; color: {MUTED}; border: 1px solid #303136; padding: 8px 16px; min-width: 96px; }}
 QTabBar::tab:hover {{ background: {CARD_HOVER}; color: {TEXT}; }}

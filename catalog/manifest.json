@@ -74,6 +74,7 @@
       "description": "Esta história decorre três anos antes dos eventos do jogo anterior \"Atelier Ryza: Ever Darkness & the Secret Hideout\", e retrata a reunião de Ryza com os seus amigos, numa aventura entre despedidas e novas amizades em busca de um tesouro de valor incalculável.",
       "icon": "img/icons/atelier-ryza-2-sgdb.png",
       "banner": "img/banner/phantasie-catalog/atelier-ryza-2.gif",
+      "static_banner": "img/banner/atelier-ryza2-static.jpg",
       "project_icon": "img/icon-projects/phantasie-catalog/atelier-ryza-2.webp",
       "banner_offset": [
         0,
@@ -419,7 +420,7 @@
       "linux_launch": "WINEDLLOVERRIDES=\"xinput1_4=n,b\" %command%",
       "name": "Trails in the Sky 1st Chapter",
       "project_icon": "img/icon-projects/phantasie-catalog/trails-in-the-sky-1st-chapter.png",
-      "description": "Estelle e Joshua iniciam a jornada para se tornarem Bracers e, apÃ³s o desaparecimento do pai dela, descobrem uma perigosa conspiraÃ§Ã£o que ameaÃ§a a paz de Liberl.",
+      "description": "Estelle e Joshua iniciam a jornada para se tornarem Bracers e, após o desaparecimento do pai dela, descobrem uma perigosa conspiração que ameaça a paz de Liberl.",
       "icon": "img/icons/trails-in-the-sky-1st-chapter-sgdb.png",
       "banner": "img/banner/phantasie-catalog/trails-in-the-sky-1st-chapter.webp",
       "phantasie_slug": "trails-in-the-sky-1st-chapter",
@@ -647,8 +648,8 @@
       "linux_launch": "WINEDLLOVERRIDES=\"dinput8=n,b\" %command%",
       "name": "Persona 4 Golden",
       "project_icon": "img/icon-projects/phantasie-catalog/persona-4-golden.webp",
-      "description": "Investigue assassinatos na pacata Inaba onde vÃ­timas aparecem na neblina e um misterioso canal de TV revela pistas. Desperte sua Persona e enfrente as Sombras para desvendar os crimes.",
-      "icon": "img/icons/persona-4-golden-sgdb.png",
+      "description": "Investigue assassinatos na pacata Inaba onde vítimas aparecem na neblina e um misterioso canal de TV revela pistas. Desperte sua Persona e enfrente as Sombras para desvendar os crimes.",
+      "icon": "img/icons/persona-4-golden-sgdb.jpg",
       "banner": "img/banner/phantasie-catalog/persona-4-golden.webp",
       "banner_offset": [
         0,
@@ -938,7 +939,7 @@
       "name": "Kingdom Hearts HD II.8: Final Chapter Prologue",
       "banner": "img/banner/phantasie-catalog/kh-hd28.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh-hd28.png",
-      "description": "A coletÃ¢nea que reÃºne Dream Drop Distance HD, 0.2 Birth by Sleep e a compilaÃ§Ã£o de cenas Ï Back Cover, preparando o terreno para Kingdom Hearts III.",
+      "description": "A coletânea que reúne Dream Drop Distance HD, 0.2 Birth by Sleep e a compilação de cenas χ Back Cover, preparando o terreno para Kingdom Hearts III.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -952,21 +953,21 @@
       "name": "Mega Man Legends 2",
       "banner": "img/banner/phantasie-catalog/mml2.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/mml2.webp",
-      "description": "Em uma terra desolada, uma garota misteriosa e a lendÃ¡ria Chave Selada sÃ£o descobertas. Mega Man e seus amigos iniciam uma jornada em busca do misterioso Grande Legado.",
+      "description": "Em uma terra desolada, uma garota misteriosa e a lendária Chave Selada são descobertas. Mega Man e seus amigos iniciam uma jornada em busca do misterioso Grande Legado.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "mml2",
-      "icon": "img/icons/mml2.webp"
+      "icon": "img/icons/megamanleg-2.png"
     },
     {
       "id": "kh-fm",
       "name": "Kingdom Hearts Final Mix",
       "banner": "img/banner/phantasie-catalog/kh-fm.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh-fm.webp",
-      "description": "Sora se vÃª separado de seus amigos quando as Trevas engolem sua ilha natal e precisa atravessar mundos da Disney ao lado de Pato Donald e Pateta para deter os Sem-CoraÃ§Ã£o e reencontrar Kairi e Riku.",
+      "description": "Sora se vê separado de seus amigos quando as Trevas engolem sua ilha natal e precisa atravessar mundos da Disney ao lado de Pato Donald e Pateta para deter os Sem-Coração e reencontrar Kairi e Riku.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -985,7 +986,7 @@
       "name": "Kingdom Hearts Union χ Cross / Dark Road",
       "banner": "img/banner/phantasie-catalog/khux-dark-road-web.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/khux-dark-road-web.webp",
-      "description": "Na era dos contos de fadas, a Guerra da Keyblade devasta o mundo. SÃ©culos depois, a juventude de Xehanort revela tragÃ©dias e laÃ§os com esse passado que o levam rumo Ã s trevas.",
+      "description": "Na era dos contos de fadas, a Guerra da Keyblade devasta o mundo. Séculos depois, a juventude de Xehanort revela tragédias e laços com esse passado que o levam rumo Ã s trevas.",
       "status": {
         "label": "Em tradução",
         "color": "#e74c3c"
@@ -1006,14 +1007,14 @@
         ]
       },
       "phantasie_slug": "khux-dark-road-web",
-      "icon": "img/icons/khux-dark-road-web.webp"
+      "icon": "img/icons/kh-unionx-cross-darkroad.png"
     },
     {
       "id": "kh-com-gba",
       "name": "Kingdom Hearts Chain of Memories",
       "banner": "img/banner/phantasie-catalog/kh-com-gba.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh-com-gba.webp",
-      "description": "A aventura estÃ¡ nas cartas! Kingdom Hearts: Chain of Memories apresenta uma aventura completamente nova e prepara o palco para Kingdom Hearts II.",
+      "description": "A aventura está nas cartas! Kingdom Hearts: Chain of Memories apresenta uma aventura completamente nova e prepara o palco para Kingdom Hearts II.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1050,7 +1051,7 @@
       "name": "Kingdom Hearts Re:Chain of Memories",
       "banner": "img/banner/phantasie-catalog/kh-recom.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh-recom.webp",
-      "description": "Em busca de Riku e Kairi, Sora entra no misterioso Castelo do Esquecimento, onde suas memÃ³rias sÃ£o reescritas a cada andar por um baralho de cartas que passa a definir atÃ© seus poderes em batalha.",
+      "description": "Em busca de Riku e Kairi, Sora entra no misterioso Castelo do Esquecimento, onde suas memórias são reescritas a cada andar por um baralho de cartas que passa a definir até seus poderes em batalha.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1064,7 +1065,7 @@
       "name": "Kingdom Hearts II Final Mix",
       "banner": "img/banner/phantasie-catalog/kh2fm.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh2fm.png",
-      "description": "Enfrente a OrganizaÃ§Ã£o XIII de novo nesta versÃ£o recheada de conteÃºdos inÃ©ditos para quem Ã© um verdadeiro fÃ£ da franquia!",
+      "description": "Enfrente a Organização XIII de novo nesta versão recheada de conteúdos inéditos para quem é um verdadeiro fã da franquia!",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1078,21 +1079,21 @@
       "name": "Kingdom Hearts Birth by Sleep: Final Mix",
       "banner": "img/banner/phantasie-catalog/kh-bbsfm.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh-bbsfm.webp",
-      "description": "Dez anos antes de Sora lutar para salvar os mundos, trÃªs jovens portadores da Keyblade â Terra, Aqua e Ventus â treinavam ao lado do Mestre Eraqus, atÃ© que seus caminhos os levam a se afastarem.",
+      "description": "Dez anos antes de Sora lutar para salvar os mundos, três jovens portadores da Keyblade — Terra, Aqua e Ventus — treinavam ao lado do Mestre Eraqus, até que seus caminhos os levam a se afastarem.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "kh-bbsfm",
-      "icon": "img/icons/kh-bbsfm.webp"
+      "icon": "img/icons/kh-birth-finalmix.png"
     },
     {
       "id": "kh3-remind-pc",
       "name": "Kingdom Hearts III: ReMind",
       "banner": "img/banner/phantasie-catalog/kh3-remind-pc.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh3-remind-pc.webp",
-      "description": "Sora e seus amigos reÃºnem os guardiÃµes da luz para enfrentar a OrganizaÃ§Ã£o XIII e impedir uma nova Guerra da Keyblade, explorando mundos da Disney para salvar o universo.",
+      "description": "Sora e seus amigos reúnem os guardiões da luz para enfrentar a Organização XIII e impedir uma nova Guerra da Keyblade, explorando mundos da Disney para salvar o universo.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1110,7 +1111,7 @@
       "name": "Kingdom Hearts HD I.5+II.5 ReMIX",
       "banner": "img/banner/phantasie-catalog/kh-hd15.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kh-hd15.webp",
-      "description": "Una-se a Sora, Donald e Pateta em seis diferentes aventuras pelos mundos da Disney para deter as trevas, enfrentar a OrganizaÃ§Ã£o XIII e desvendar segredos ancestrais.",
+      "description": "Una-se a Sora, Donald e Pateta em seis diferentes aventuras pelos mundos da Disney para deter as trevas, enfrentar a Organização XIII e desvendar segredos ancestrais.",
       "status": {
         "label": "Em tradução",
         "color": "#e74c3c"
@@ -1124,7 +1125,7 @@
       "name": "Persona 3 FES",
       "banner": "img/banner/phantasie-catalog/persona3-fes.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/persona3-fes.webp",
-      "description": "Junte-se ao S.E.E.S. e encare de frente todo o horror da Hora Sombria nessa versÃ£o especial do jogo que mudou a franquia Persona para sempre!",
+      "description": "Junte-se ao S.E.E.S. e encare de frente todo o horror da Hora Sombria nessa versão especial do jogo que mudou a franquia Persona para sempre!",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1138,7 +1139,7 @@
       "name": "Persona 3 Portable",
       "banner": "img/banner/phantasie-catalog/persona3-portable-game.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/persona3-portable-game.webp",
-      "description": "Um estudante transfere-se para o ColÃ©gio Gekkoukan e descobre a Hora Sombria, enfrentando monstros conhecidos como Sombras apÃ³s despertar sua Persona para investigar o mistÃ©rio.",
+      "description": "Um estudante transfere-se para o Colégio Gekkoukan e descobre a Hora Sombria, enfrentando monstros conhecidos como Sombras após despertar sua Persona para investigar o mistério.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1157,35 +1158,35 @@
       "name": "Persona 4",
       "banner": "img/banner/phantasie-catalog/persona4-ps2.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/persona4-ps2.png",
-      "description": "Desvende o mistÃ©rio por trÃ¡s dos assassinatos em sÃ©rie que assolam a cidade de Inaba com essa traduÃ§Ã£o do quarto jogo numerado da sÃ©rie!",
+      "description": "Desvende o mistério por trás dos assassinatos em série que assolam a cidade de Inaba com essa tradução do quarto jogo numerado da série!",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "persona4-ps2",
-      "icon": "img/icons/persona4-ps2-sgdb.png"
+      "icon": "img/icons/persona4-ps2-sgdb.ico"
     },
     {
       "id": "persona5-ps3",
       "name": "Persona 5",
       "banner": "img/banner/phantasie-catalog/persona5-ps3.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/persona5-ps3.png",
-      "description": "Um estudante em liberdade condicional se transfere para TÃ³quio e descobre o poder de invocar Personas, formando os LadrÃµes Fantasma para infiltrar palÃ¡cios distorcidos e expor a corrupÃ§Ã£o de adultos corruptos.",
+      "description": "Um estudante em liberdade condicional se transfere para Tóquio e descobre o poder de invocar Personas, formando os Ladrões Fantasma para infiltrar palácios distorcidos e expor a corrupção de adultos corruptos.",
       "status": {
         "label": "Em breve",
         "color": "#3498db"
       },
       "versions": [],
       "phantasie_slug": "persona5-ps3",
-      "icon": "img/icons/persona5-ps3-sgdb.png"
+      "icon": "img/icons/persona5-ps3-sgdb.jpg"
     },
     {
       "id": "personaq-3ds",
       "name": "Persona Q - A Sombra do Labirinto",
       "banner": "img/banner/phantasie-catalog/personaq-3ds.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/personaq-3ds.webp",
-      "description": "Dezoito usuÃ¡rios de Persona presos em uma escola dominada por Sombras unem-se a dois estudantes sem memÃ³ria para enfrentar uma figura sombria e voltar aos seus mundos.",
+      "description": "Dezoito usuários de Persona presos em uma escola dominada por Sombras unem-se a dois estudantes sem memória para enfrentar uma figura sombria e voltar aos seus mundos.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1199,7 +1200,7 @@
       "name": "Persona Q2 - Novo Labirinto Cinemático",
       "banner": "img/banner/phantasie-catalog/personaq2-3ds.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/personaq2-3ds.webp",
-      "description": "Presos em um labirinto de filmes temÃ¡ticos, os LadrÃµes-Fantasma unem-se aos herÃ³is de Persona 3 e Persona 4 para desvendar o mistÃ©rio de Hikari e escapar de uma realidade que transcende o tempo e o espaÃ§o.",
+      "description": "Presos em um labirinto de filmes temáticos, os Ladrões-Fantasma unem-se aos heróis de Persona 3 e Persona 4 para desvendar o mistério de Hikari e escapar de uma realidade que transcende o tempo e o espaço.",
       "status": {
         "label": "Em tradução",
         "color": "#e74c3c"
@@ -1213,7 +1214,7 @@
       "name": "Persona 3: Dança ao Luar",
       "banner": "img/banner/phantasie-catalog/persona3-danca.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/persona3-danca.webp",
-      "description": "Cara a cara com uma habitante da Sala de Veludo, os integrantes da SEES precisam participar de uma misteriosa festa danÃ§ante, testando o ritmo do jogador na pista.",
+      "description": "Cara a cara com uma habitante da Sala de Veludo, os integrantes da SEES precisam participar de uma misteriosa festa dançante, testando o ritmo do jogador na pista.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1226,21 +1227,22 @@
       "id": "persona4-danca",
       "name": "Persona 4: Noite de Dançar",
       "banner": "img/banner/phantasie-catalog/persona4-danca.webp",
-      "description": "Acompanhe os personagens de Inaba em uma aventura rÃ­tmica para desvendar um novo mistÃ©rio ao som de uma trilha sonora envolvente.",
+      "project_icon": "img/icon-projects/phantasie-catalog/persona4-danca.png",
+      "description": "Acompanhe os personagens de Inaba em uma aventura rítmica para desvendar um novo mistério ao som de uma trilha sonora envolvente.",
       "status": {
         "label": "Em breve",
         "color": "#3498db"
       },
       "versions": [],
       "phantasie_slug": "persona4-danca",
-      "icon": "img/icons/persona4-danca-sgdb.png"
+      "icon": "img/icons/persona4-dancing-all-night.ico"
     },
     {
       "id": "persona5-danca",
       "name": "Persona 5: Dança Estelar",
       "banner": "img/banner/phantasie-catalog/persona5-danca.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/persona5-danca.png",
-      "description": "Junte-se aos LadrÃµes-Fantasma em uma festa de danÃ§a que desafia a realidade, com grÃ¡ficos deslumbrantes e uma trilha sonora vibrante.",
+      "description": "Junte-se aos Ladrões-Fantasma em uma festa de dança que desafia a realidade, com gráficos deslumbrantes e uma trilha sonora vibrante.",
       "status": {
         "label": "Em breve",
         "color": "#3498db"
@@ -1254,7 +1256,7 @@
       "name": "Soul Hackers 2",
       "banner": "img/banner/phantasie-catalog/soul-hackers-2.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/soul-hackers-2.webp",
-      "description": "Um Aleph enviado do futuro assume forma humana para impedir o Apocalipse, unindo forÃ§as com um grupo de hackers para deter a guerra entre duas facÃ§Ãµes demonÃ­acas antes que seja tarde demais.",
+      "description": "Um Aleph enviado do futuro assume forma humana para impedir o Apocalipse, unindo forças com um grupo de hackers para deter a guerra entre duas facções demoníacas antes que seja tarde demais.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1298,28 +1300,28 @@
         "https://www.youtube.com/watch?v=mbZIIWb3okM"
       ],
       "phantasie_slug": "kingdom-hearts-3d-dream-drop-distance",
-      "icon": "img/icons/kingdom-hearts-3d-dream-drop-distance.webp"
+      "icon": "img/icons/kh-dreamdropdistance.png"
     },
     {
       "id": "raidou-remastered-o-misterio-do-exercito-sem-alma",
       "name": "Raidou Remastered: O Mistério do Exército Sem Alma",
       "banner": "img/banner/phantasie-catalog/raidou-remastered-o-misterio-do-exercito-sem-alma.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/raidou-remastered-o-misterio-do-exercito-sem-alma.webp",
-      "description": "A histÃ³ria de Raidou Kuzunoha XIV, detetive aprendiz e extraordinÃ¡rio Invocador de DemÃ´nios, retorna neste clÃ¡ssico remasterizado! Invoque seus demÃ´nios para resolver mistÃ©rios sobrenaturais e se livrar de inimigos.",
+      "description": "A história de Raidou Kuzunoha XIV, detetive aprendiz e extraordinário Invocador de Demônios, retorna neste clássico remasterizado! Invoque seus demônios para resolver mistérios sobrenaturais e se livrar de inimigos.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "raidou-remastered-o-misterio-do-exercito-sem-alma",
-      "icon": "img/icons/raidou-remastered-o-misterio-do-exercito-sem-alma.webp"
+      "icon": "img/icons/raidoukuzonoharemastered.ico"
     },
     {
       "id": "shin-megami-tensei-persona",
       "name": "Shin Megami Tensei: Persona",
       "banner": "img/banner/phantasie-catalog/shin-megami-tensei-persona.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/shin-megami-tensei-persona.webp",
-      "description": "Estudantes testam um ritual e ganham o poder de invocar Personas apÃ³s uma nÃ©voa demonÃ­aca isolar Mikage-cho, cruzando realidades para impedir a conspiraÃ§Ã£o da SEBEC.",
+      "description": "Estudantes testam um ritual e ganham o poder de invocar Personas após uma névoa demoníaca isolar Mikage-cho, cruzando realidades para impedir a conspiração da SEBEC.",
       "status": {
         "label": "Em tradução",
         "color": "#e74c3c"
@@ -1327,18 +1329,18 @@
       "versions": [],
       "credits": {
         "translation": [
-          "Equipe S.H.C.Y.Z em parceria com a Phantasie"
+          "Equipe Revelations"
         ]
       },
       "phantasie_slug": "shin-megami-tensei-persona",
-      "icon": "img/icons/shin-megami-tensei-persona-sgdb.png"
+      "icon": "img/icons/shin-megami-tensei-persona-sgdb.ico"
     },
     {
       "id": "persona-2-eternal-punishment",
       "name": "Persona 2: Eternal Punishment",
       "banner": "img/banner/phantasie-catalog/persona-2-eternal-punishment.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/persona-2-eternal-punishment.webp",
-      "description": "Maya Amano investiga a lenda urbana do Joker em Sumaru. Com um grupo de adultos, ela enfrenta uma conspiraÃ§Ã£o que manipula rumores e cruza com Tatsuya.",
+      "description": "Maya Amano investiga a lenda urbana do Joker em Sumaru. Com um grupo de adultos, ela enfrenta uma conspiração que manipula rumores e cruza com Tatsuya.",
       "status": {
         "label": "Em tradução",
         "color": "#e74c3c"
@@ -1346,7 +1348,7 @@
       "versions": [],
       "credits": {
         "translation": [
-          "Equipe S.H.C.Y.Z em parceria com a Phantasie"
+          "Yumi "
         ]
       },
       "phantasie_slug": "persona-2-eternal-punishment",
@@ -1364,14 +1366,14 @@
       },
       "versions": [],
       "phantasie_slug": "catherine-full-body",
-      "icon": "img/icons/catherine-full-body.png"
+      "icon": "img/icons/catherinefullbody.png"
     },
     {
       "id": "neo-o-mundo-termina-com-voce",
       "name": "NEO: O Mundo Termina Com Você",
       "banner": "img/banner/phantasie-catalog/neo-o-mundo-termina-com-voce.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/neo-o-mundo-termina-com-voce.webp",
-      "description": "Rindo Ã© forÃ§ado a participar de um mortal jogo de sobrevivÃªncia nas ruas de Shibuya, onde precisa usar habilidades psÃ­quicas e desvendar mistÃ©rios para mudar seu destino.",
+      "description": "Rindo é forçado a participar de um mortal jogo de sobrevivência nas ruas de Shibuya, onde precisa usar habilidades psíquicas e desvendar mistérios para mudar seu destino.",
       "status": {
         "label": "Em tradução",
         "color": "#e74c3c"
@@ -1385,49 +1387,49 @@
       "name": "Mega Man Legends",
       "banner": "img/banner/phantasie-catalog/mega-man-legends.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/mega-man-legends.webp",
-      "description": "Em um mundo inundado, o jovem Escavador Mega Man Volnutt busca a lendÃ¡ria Mother Lode apÃ³s sua aeronave cair na Ilha Kattelox, onde precisa enfrentar piratas, monstros e ruÃ­nas subterrÃ¢neas.",
+      "description": "Em um mundo inundado, o jovem Escavador Mega Man Volnutt busca a lendária Mother Lode após sua aeronave cair na Ilha Kattelox, onde precisa enfrentar piratas, monstros e ruínas subterrâneas.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "mega-man-legends",
-      "icon": "img/icons/mega-man-legends.webp"
+      "icon": "img/icons/megamanleg-2.png"
     },
     {
       "id": "kingdom-hearts-358-2-days",
       "name": "Kingdom Hearts 358/2 Days",
       "banner": "img/banner/phantasie-catalog/kingdom-hearts-358-2-days.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/kingdom-hearts-358-2-days.webp",
-      "description": "Descubra os segredos da OrganizaÃ§Ã£o XIII ao acompanhar a histÃ³ria nÃ£o contada de Roxas, sua misteriosa conexÃ£o com Sora e os motivos que o levaram a deixar o grupo.",
+      "description": "Descubra os segredos da Organização XIII ao acompanhar a história não contada de Roxas, sua misteriosa conexão com Sora e os motivos que o levaram a deixar o grupo.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "kingdom-hearts-358-2-days",
-      "icon": "img/icons/kingdom-hearts-358-2-days-sgdb.png"
+      "icon": "img/icons/kh-birth-finalmix.png"
     },
     {
       "id": "etrian-odyssey-hd",
       "name": "Etrian Odyssey HD",
       "banner": "img/banner/phantasie-catalog/etrian-odyssey-hd.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/etrian-odyssey-hd.png",
-      "description": "Aventureiros reÃºnem-se em uma cidade junto Ã Ãrvore Yggdrasil para explorar um labirinto misterioso em suas raÃ­zes. Monte seu grupo, escolha classes e enfrente perigos descendentes.",
+      "description": "Aventureiros reúnem-se em uma cidade junto Ã Árvore Yggdrasil para explorar um labirinto misterioso em suas raízes. Monte seu grupo, escolha classes e enfrente perigos descendentes.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "etrian-odyssey-hd",
-      "icon": "img/icons/etrian-odyssey-hd.png"
+      "icon": "img/icons/etrianodysseyHD.ico"
     },
     {
       "id": "persona-3-reload-femc-project-pt-br",
       "name": "Persona 3 Reload: FeMC Project",
       "banner": "img/banner/phantasie-catalog/persona-3-reload-femc-project-pt-br.jpg",
       "project_icon": "img/icon-projects/phantasie-catalog/persona-3-reload-femc-project-pt-br.png",
-      "description": "Kotone Shiomi chega ao jogo por meio de um mod abrangente que adiciona sua rota clÃ¡ssica, rotas inÃ©ditas, diÃ¡logos adaptados e alteraÃ§Ãµes visuais completas na interface.",
+      "description": "Kotone Shiomi chega ao jogo por meio de um mod abrangente que adiciona sua rota clássica, rotas inéditas, diálogos adaptados e alterações visuais completas na interface.",
       "status": {
         "label": "Em breve",
         "color": "#3498db"
@@ -1448,14 +1450,14 @@
       },
       "versions": [],
       "phantasie_slug": "danganronpa-o-colegio-da-esperanca-e-os-estudantes-do-desesp",
-      "icon": "img/icons/danganronpa-o-colegio-da-esperanca-e-os-estudantes-do-desesp-sgdb.png"
+      "icon": "img/icons/danganronpa-o-colegio-da-esperanca-e-os-estudantes-do-desesp-sgdb.ico"
     },
     {
       "id": "pokemon-omega-rubi-alfa-safira",
       "name": "Pokémon Ômega Rubi & Alfa Safira",
       "banner": "img/banner/phantasie-catalog/pokemon-omega-rubi-alfa-safira.jpg",
       "project_icon": "img/icon-projects/phantasie-catalog/pokemon-omega-rubi-alfa-safira.webp",
-      "description": "Um jovem treinador chega Ã regiÃ£o de Hoenn para explorar o territÃ³rio, conquistar insÃ­gnias e impedir que as equipes Magma e Aqua alterem o mundo com criaturas lendÃ¡rias.",
+      "description": "Um jovem treinador chega Ã região de Hoenn para explorar o território, conquistar insígnias e impedir que as equipes Magma e Aqua alterem o mundo com criaturas lendárias.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1469,21 +1471,21 @@
       "name": "A Lenda de Zelda: Ocarina do Tempo 3D",
       "banner": "img/banner/phantasie-catalog/a-lenda-de-zelda-ocarina-do-tempo-3d.png",
       "project_icon": "img/icon-projects/phantasie-catalog/a-lenda-de-zelda-ocarina-do-tempo-3d.webp",
-      "description": "O jovem Link parte em uma jornada para impedir que o ganancioso Ganondorf conquiste as pedras espirituais e acesse a sagrada TriforÃ§a no Reino Sagrado.",
+      "description": "O jovem Link parte em uma jornada para impedir que o ganancioso Ganondorf conquiste as pedras espirituais e acesse a sagrada Triforça no Reino Sagrado.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
       "phantasie_slug": "a-lenda-de-zelda-ocarina-do-tempo-3d",
-      "icon": "img/icons/a-lenda-de-zelda-ocarina-do-tempo-3d.webp"
+      "icon": "img/icons/zelda-ocarinaoftime3d.png"
     },
     {
       "id": "shin-megami-tensei-iv",
       "name": "Shin Megami Tensei IV",
       "banner": "img/banner/phantasie-catalog/shin-megami-tensei-iv.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/shin-megami-tensei-iv.webp",
-      "description": "ApÃ³s passar no Rito da Manopla, Flynn defende Mikado como um Samurai. Explorando alÃ©m de sua terra, ele enfrenta um conflito milenar entre anjos e demÃ´nios, decidindo o destino da humanidade.",
+      "description": "Após passar no Rito da Manopla, Flynn defende Mikado como um Samurai. Explorando além de sua terra, ele enfrenta um conflito milenar entre anjos e demônios, decidindo o destino da humanidade.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1497,7 +1499,7 @@
       "name": "Pokémon X & Y",
       "banner": "img/banner/phantasie-catalog/pokemon-x-y.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/pokemon-x-y.png",
-      "description": "Explore a vibrante regiÃ£o de Kalos em trÃªs dimensÃµes, descubra novas espÃ©cies e encontre os lendÃ¡rios Xerneas e Yveltal.",
+      "description": "Explore a vibrante região de Kalos em três dimensões, descubra novas espécies e encontre os lendários Xerneas e Yveltal.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
@@ -1511,7 +1513,7 @@
       "name": "Revelations - Persona",
       "banner": "img/banner/phantasie-catalog/revelations-persona.webp",
       "project_icon": "img/icon-projects/phantasie-catalog/revelations-persona.webp",
-      "description": "Estudantes desmaiam apÃ³s um ritual e despertam em uma cidade dominada por demÃ´nios. Com o poder de invocar Personas, eles lutam contra uma megacorporaÃ§Ã£o maligna.",
+      "description": "Estudantes desmaiam após um ritual e despertam em uma cidade dominada por demônios. Com o poder de invocar Personas, eles lutam contra uma megacorporação maligna.",
       "status": {
         "label": "Em breve",
         "color": "#3498db"
@@ -1525,7 +1527,7 @@
       "name": "Fire Emblem: Awakening",
       "banner": "img/banner/phantasie-catalog/fire-emblem-awakening.jpg",
       "project_icon": "img/icon-projects/phantasie-catalog/fire-emblem-awakening.png",
-      "description": "Ã frente do exÃ©rcito de Ylisse, o prÃ­ncipe Chrom e um estrategista sem memÃ³ria unem forÃ§as para proteger o reino contra invasÃµes e rupturas temporais.",
+      "description": "À frente do exército de Ylisse, o príncipe Chrom e um estrategista sem memória unem forças para proteger o reino contra invasões e rupturas temporais.",
       "status": {
         "label": "Em tradução",
         "color": "#e74c3c"
@@ -1570,7 +1572,8 @@
         "label": "Em tradução",
         "color": "#e74c3c"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/joana-darc.png"
     },
     {
       "id": "shin-megami-tensei-i",
@@ -1634,7 +1637,8 @@
         "label": "Em tradução",
         "color": "#e74c3c"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/shin-megami-tensei-iii-nocturne.png"
     },
     {
       "id": "shin-megami-tensei-iii-nocturne-hd-remaster",
@@ -1659,7 +1663,8 @@
         "label": "Em tradução",
         "color": "#e74c3c"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/aokana.ico"
     },
     {
       "id": "nukitashi",
@@ -1684,7 +1689,8 @@
         "label": "Completa",
         "color": "#2ecc71"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/tales-of-gracesf-rem.ico"
     },
     {
       "id": "persona-2-innocent-sin",
@@ -1722,7 +1728,8 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/catherineclassic.ico"
     },
     {
       "id": "fate-extra-record-demo-ver",
@@ -1760,7 +1767,8 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/ai-thesomniumfiles.ico"
     },
     {
       "id": "shin-megami-tensei-iv-apocalypse",
@@ -1785,7 +1793,8 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/HyperdimensionNeptuniaRe;Birth3.ico"
     },
     {
       "id": "megadimension-neptunia-vii",
@@ -1797,7 +1806,8 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/megadimension-neptunia-vii.ico"
     },
     {
       "id": "neptunia-sisters-vs-sisters",
@@ -1809,7 +1819,9 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "logo": "img/icons/nept-sisvssis.ico",
+      "icon": "img/icons/nept-sisvssis.ico"
     },
     {
       "id": "atelier-rorona-a-alquimista-de-arland-dx",
@@ -1834,7 +1846,8 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/ateliershallie.jpg"
     },
     {
       "id": "atelier-firis-a-alquimista-e-a-jornada-misteriosa-dx",
@@ -1847,7 +1860,7 @@
         "color": "#3498db"
       },
       "versions": [],
-      "icon": "img/icons/atelier-firis-a-alquimista-e-a-jornada-misteriosa-dx-sgdb.png"
+      "icon": "img/icons/atelierfiris.ico"
     },
     {
       "id": "nights-of-azure",
@@ -1859,7 +1872,8 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/nightofazure.ico"
     },
     {
       "id": "nights-of-azure-2-bride-of-the-new-moon",
@@ -1871,7 +1885,8 @@
         "label": "Em breve",
         "color": "#3498db"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/nightsofazure-2.png"
     },
     {
       "id": "reverse-collapse-code-name-bakery",
@@ -1883,7 +1898,8 @@
         "label": "Em tradução",
         "color": "#e74c3c"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/reverse-collapse.png"
     },
     {
       "id": "disgaea-5-complete",
@@ -1908,7 +1924,8 @@
         "label": "Completa",
         "color": "#2ecc71"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/konosuba.ico"
     },
     {
       "id": "hookah-haze",
@@ -1920,20 +1937,21 @@
         "label": "Completa",
         "color": "#2ecc71"
       },
-      "versions": []
+      "versions": [],
+      "icon": "img/icons/hookah-haze.png"
     },
     {
       "id": "super-neptunia-rpg",
       "name": "Super Neptunia RPG",
       "banner": "img/banner/phantasie-catalog/super-neptunia-rpg.webp",
-      "project_icon": "",
+      "project_icon": "img/icon-projects/phantasie-catalog/super-neptunia-rpg.webp",
       "description": "Este jogo está no catálogo da Phantasie Translate, mas ainda não possui pacote integrado ao instalador.",
       "status": {
         "label": "Completa",
         "color": "#2ecc71"
       },
       "versions": [],
-      "icon": "img/icons/super-neptunia-rpg-sgdb.png"
+      "icon": "img/icons/super-neptunia-rpg-sgdb.jpg"
     }
   ]
 }
